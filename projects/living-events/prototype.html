@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Event Authenticity Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+<script src="chart.umd.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --ink:#1E1E1E;--ink-l:#4a4845;--ink-f:#9a958f;
+  --paper:#faf8f4;--paper-m:#f2ede5;--paper-d:#e8e0d3;--paper-dd:#d4c9b8;
+  --amber:#c8812a;--amber-l:#f5e8cf;
+  --green-d:#085041;--green-l:#E1F5EE;
+  --red-d:#791F1F;--red-l:#FCEBEB;
+  --blue-d:#0C447C;--blue-l:#E6F1FB;
+  --gray-d:#444441;--gray-l:#F1EFE8;
+  --serif:'DM Serif Display',Georgia,serif;
+  --sans:'DM Sans','Helvetica Neue',sans-serif;
+  --r:8px;--rl:14px;
+}
+html,body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:13px;line-height:1.5;}
+
+/* ── PAGE ── */
+.page{max-width:1180px;margin:0 auto;padding:32px 20px 80px;}
+
+/* ── HEADER ── */
+.hdr{text-align:center;margin-bottom:28px;padding-bottom:20px;border-bottom:1px solid var(--paper-d);}
+.hdr-kick{font-size:9px;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-f);margin-bottom:8px;}
+.hdr h1{font-family:var(--serif);font-size:28px;font-weight:400;line-height:1.2;margin-bottom:6px;}
+.hdr p{font-size:12px;color:var(--ink-l);max-width:480px;margin:0 auto;}
+
+/* ── VITALITY BAR ── */
+.vit-bar{background:var(--paper-m);border:1px solid var(--paper-d);border-radius:var(--rl);padding:18px 22px;margin-bottom:24px;display:flex;gap:20px;align-items:center;}
+.vit-score{text-align:center;flex-shrink:0;width:72px;}
+.vit-num{font-family:var(--serif);font-size:48px;line-height:1;transition:color .4s;}
+.vit-lbl{font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-f);margin-top:3px;}
+.vit-div{width:1px;height:60px;background:var(--paper-d);flex-shrink:0;}
+.vit-right{flex:1;min-width:0;}
+.vit-title{font-family:var(--serif);font-size:17px;margin-bottom:3px;}
+.vit-desc{font-size:11px;color:var(--ink-l);line-height:1.55;margin-bottom:10px;}
+.vit-track{height:5px;background:var(--paper-d);border-radius:3px;overflow:hidden;}
+.vit-fill{height:5px;border-radius:3px;transition:width .5s ease,background .5s ease;}
+.vit-ticks{display:flex;justify-content:space-between;margin-top:4px;}
+.vit-tick{font-size:8px;color:var(--ink-f);}
+.vit-ripple{font-size:10px;color:var(--ink-f);font-style:italic;margin-top:6px;}
+
+/* ── LAYOUT ── */
+.layout{display:grid;grid-template-columns:272px 1fr;gap:16px;align-items:start;}
+@media(max-width:740px){.layout{grid-template-columns:1fr;}}
+
+/* ── TRACKER ── */
+.tracker{background:var(--paper-m);border:1px solid var(--paper-d);border-radius:var(--rl);padding:16px 14px;position:sticky;top:16px;max-height:calc(100vh - 32px);overflow-y:auto;}
+.panel-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+.panel-hd-title{font-family:var(--serif);font-size:15px;font-weight:400;}
+.reset-btn{font-size:10px;padding:3px 9px;border-radius:20px;border:1px solid var(--paper-d);background:transparent;color:var(--ink-f);cursor:pointer;font-family:var(--sans);transition:.15s;}
+.reset-btn:hover{border-color:var(--ink-f);color:var(--ink);}
+.tracker-hint{font-size:10px;color:var(--ink-f);font-style:italic;margin-bottom:10px;line-height:1.5;}
+.grp-lbl{font-size:9px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-f);margin:12px 0 8px;padding-bottom:4px;border-bottom:1px solid var(--paper-d);}
+
+/* ── DIM ROW ── */
+.dim-row{margin-bottom:10px;}
+.dim-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;gap:6px;}
+.dim-btn{background:none;border:none;padding:0;font-family:var(--sans);font-size:12px;font-weight:500;color:var(--ink);cursor:pointer;text-align:left;display:flex;align-items:center;gap:4px;transition:color .15s;flex:1;}
+.dim-btn:hover{color:var(--amber);}
+.dim-btn .arrow{font-size:9px;color:var(--ink-f);transition:color .15s;}
+.dim-btn:hover .arrow{color:var(--amber);}
+.dim-eff{font-size:10px;color:var(--ink-f);flex-shrink:0;white-space:nowrap;}
+.dim-eff .adj{font-size:9px;font-style:italic;}
+input[type=range]{width:100%;-webkit-appearance:none;height:3px;background:var(--paper-d);border-radius:2px;outline:none;cursor:pointer;display:block;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:var(--ink);border:2px solid var(--paper);box-shadow:0 0 0 1px var(--ink);cursor:pointer;}
+input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:var(--ink);border:2px solid var(--paper);cursor:pointer;}
+.dim-pips{display:flex;gap:2px;margin-top:5px;}
+.dim-pip{height:3px;flex:1;border-radius:2px;transition:background .2s;}
+
+/* ── RIGHT ── */
+.right{display:flex;flex-direction:column;gap:14px;}
+
+/* ── RADARS ── */
+.radars{background:var(--paper-m);border:1px solid var(--paper-d);border-radius:var(--rl);padding:16px;}
+.radars-hd{font-family:var(--serif);font-size:14px;font-weight:400;margin-bottom:12px;}
+.radar-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.radar-box{background:var(--paper);border:1px solid var(--paper-d);border-radius:var(--r);padding:10px;text-align:center;}
+.radar-lbl{font-size:9px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-f);margin-bottom:6px;}
+
+/* ── MATRIX ── */
+.matrix{background:var(--paper);border:1px solid var(--paper-d);border-radius:var(--rl);padding:16px 14px;}
+.matrix-hd{font-family:var(--serif);font-size:14px;font-weight:400;margin-bottom:12px;}
+.controls{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px;align-items:center;}
+.ctrl-lbl{font-size:9px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-f);margin-right:1px;}
+.pill{font-size:11px;padding:4px 10px;border-radius:20px;border:1px solid var(--paper-d);background:transparent;color:var(--ink-l);cursor:pointer;font-family:var(--sans);transition:all .15s;}
+.pill:hover{border-color:var(--ink-f);}
+.pill.on-all{background:var(--ink);border-color:var(--ink);color:var(--paper);}
+.pill.on-pre{background:#EEEDFE;border-color:#7F77DD;color:#3C3489;}
+.pill.on-during{background:var(--green-l);border-color:#1D9E75;color:var(--green-d);}
+.pill.on-post{background:var(--amber-l);border-color:var(--amber);color:#633806;}
+.pill.on-watch{background:var(--blue-l);border-color:#378ADD;color:var(--blue-d);}
+.pill.on-act{background:var(--red-l);border-color:#E24B4A;color:var(--red-d);}
+.pill.on-decide{background:var(--gray-l);border-color:#888780;color:var(--gray-d);}
+.ctrl-div{width:1px;height:14px;background:var(--paper-d);margin:0 2px;}
+.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:12px;}
+.scard{background:var(--paper-m);border-radius:var(--r);padding:9px 12px;text-align:center;border:1px solid var(--paper-d);}
+.snum{font-family:var(--serif);font-size:20px;}
+.snum.watch{color:var(--blue-d);}
+.snum.act{color:var(--red-d);}
+.snum.decide{color:var(--gray-d);}
+.slbl{font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-f);margin-top:1px;}
+.pair-list{display:flex;flex-direction:column;gap:5px;}
+.sec-sep{font-size:9px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-f);padding:7px 0 3px;border-bottom:1px solid var(--paper-d);margin-bottom:4px;}
+.pair-card{border:1px solid var(--paper-d);border-radius:var(--r);overflow:hidden;cursor:pointer;background:var(--paper);}
+.pair-card:hover{border-color:var(--paper-dd);}
+.pair-card.expanded{border-color:#a89f92;}
+.pair-card.urg-high{border-left:3px solid #c0392b;}
+.pair-card.urg-med{border-left:3px solid var(--amber);}
+.pair-hd{display:flex;gap:8px;align-items:center;padding:9px 12px;}
+.flag{font-size:10px;font-weight:500;padding:2px 8px;border-radius:20px;white-space:nowrap;flex-shrink:0;}
+.flag.watch{background:var(--blue-l);color:var(--blue-d);}
+.flag.act{background:var(--red-l);color:var(--red-d);}
+.flag.decide{background:var(--gray-l);color:var(--gray-d);}
+.pair-names{font-size:12px;font-weight:500;flex:1;line-height:1.3;}
+.pair-names span{font-weight:300;color:var(--ink-f);margin:0 2px;}
+.rel-pills{display:flex;gap:2px;flex-wrap:wrap;flex-shrink:0;}
+.rpill{font-size:9px;font-weight:500;padding:1px 5px;border-radius:20px;}
+.rpill.dep{background:#EEEDFE;color:#3C3489;}
+.rpill.cor{background:var(--green-l);color:var(--green-d);}
+.rpill.con{background:var(--red-l);color:var(--red-d);}
+.pair-eff{font-size:10px;color:var(--ink-f);white-space:nowrap;flex-shrink:0;}
+.chevron{font-size:10px;color:var(--ink-f);transition:transform .2s;flex-shrink:0;}
+.chevron.open{transform:rotate(180deg);}
+.pair-body{display:none;border-top:1px solid var(--paper-d);padding:11px 12px;background:var(--paper-m);}
+.pair-body.show{display:block;}
+.pair-ripple-note{font-size:10px;color:var(--amber);font-style:italic;margin-bottom:8px;}
+.action-row{display:flex;gap:9px;align-items:flex-start;margin-bottom:8px;}
+.action-icon{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;flex-shrink:0;}
+.action-icon.watch{background:var(--blue-l);color:var(--blue-d);}
+.action-icon.act{background:var(--red-l);color:var(--red-d);}
+.action-icon.decide{background:var(--gray-l);color:var(--gray-d);}
+.action-text{font-size:12px;font-weight:500;color:var(--ink);line-height:1.5;padding-top:2px;}
+.meta-row{display:flex;gap:10px;margin-bottom:6px;flex-wrap:wrap;}
+.meta-item{font-size:10px;color:var(--ink-f);}
+.meta-item b{color:var(--ink-l);font-weight:500;}
+.reason-text{font-size:11px;color:var(--ink-l);line-height:1.6;border-top:1px solid var(--paper-d);padding-top:7px;margin-top:3px;}
+.empty{text-align:center;padding:28px;font-size:12px;color:var(--ink-f);}
+
+/* ── DIM DETAIL PANEL (in-flow modal) ── */
+.dim-modal-wrap{display:none;background:rgba(30,30,30,0.4);padding:20px;margin-bottom:16px;}
+.dim-modal-wrap.show{display:block;}
+.dim-modal{background:var(--paper);border:1px solid var(--paper-d);border-radius:var(--rl);overflow:hidden;max-width:860px;margin:0 auto;}
+.dmo-hd{padding:18px 20px 14px;border-bottom:1px solid var(--paper-d);display:flex;justify-content:space-between;align-items:flex-start;background:var(--paper-m);}
+.dmo-title-group{flex:1;}
+.dmo-title{font-family:var(--serif);font-size:20px;font-weight:400;margin-bottom:2px;}
+.dmo-sub{font-size:11px;color:var(--ink-f);}
+.dmo-close{background:var(--paper-d);border:none;border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;color:var(--ink-l);flex-shrink:0;margin-left:12px;transition:background .15s;}
+.dmo-close:hover{background:var(--paper-dd);color:var(--ink);}
+.dmo-body{padding:20px;}
+
+/* scoring guide */
+.scoring-guide{background:var(--paper-m);border:1px solid var(--paper-d);border-radius:var(--r);padding:14px 16px;margin-bottom:18px;}
+.sg-title{font-size:9px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-f);margin-bottom:10px;}
+.sg-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;}
+.sg-band{border-radius:var(--r);padding:8px 6px;text-align:center;}
+.sg-num{font-family:var(--serif);font-size:16px;}
+.sg-desc{font-size:9px;line-height:1.3;margin-top:2px;color:inherit;}
+
+/* dim score summary */
+.dmo-score-row{display:flex;gap:14px;align-items:center;background:var(--paper-m);border:1px solid var(--paper-d);border-radius:var(--r);padding:12px 14px;margin-bottom:16px;}
+.dmo-score-big{font-family:var(--serif);font-size:38px;line-height:1;flex-shrink:0;}
+.dmo-score-meta{flex:1;min-width:0;}
+.dmo-score-lbl{font-size:9px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-f);margin-bottom:4px;}
+.dmo-slider-row{display:flex;align-items:center;gap:10px;}
+.dmo-slider-row input{flex:1;}
+.dmo-slider-val{font-size:12px;font-weight:500;min-width:28px;text-align:right;flex-shrink:0;}
+.dmo-eff-lbl{font-size:10px;color:var(--ink-l);margin-top:4px;}
+
+/* ripple */
+.ripple-box{background:var(--amber-l);border:1px solid var(--paper-dd);border-radius:var(--r);padding:12px 14px;margin-bottom:16px;}
+.ripple-box-title{font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--amber);margin-bottom:8px;}
+.ripple-row{display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid rgba(200,129,42,.15);}
+.ripple-row:last-child{border-bottom:none;}
+.ripple-partner{font-size:11px;color:var(--ink);}
+.ripple-effect{font-size:10px;font-weight:500;}
+.ripple-drag{color:#c0392b;}
+.ripple-lift{color:var(--green-d);}
+.ripple-tension{color:var(--amber);}
+.ripple-none{font-size:11px;color:var(--ink-f);font-style:italic;}
+
+/* params */
+.params-hd{font-size:9px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-f);padding-bottom:5px;border-bottom:1px solid var(--paper-d);margin-bottom:12px;}
+.param-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;}
+@media(max-width:600px){.param-grid{grid-template-columns:1fr;}}
+.param-block{background:var(--paper-m);border:1px solid var(--paper-d);border-radius:var(--r);padding:11px 13px;}
+.param-name{font-size:12px;font-weight:500;margin-bottom:2px;}
+.param-hint{font-size:10px;color:var(--ink-f);margin-bottom:8px;line-height:1.4;}
+.param-score-row{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+.param-score-row input{flex:1;}
+.param-score-num{font-family:var(--serif);font-size:16px;min-width:20px;flex-shrink:0;}
+.param-textarea{width:100%;resize:vertical;border:1px solid var(--paper-d);background:var(--paper);border-radius:var(--r);padding:7px 9px;font-family:var(--sans);font-size:11px;color:var(--ink);line-height:1.5;outline:none;min-height:54px;}
+.param-textarea:focus{border-color:var(--paper-dd);}
+.param-textarea::placeholder{color:var(--ink-f);}
+
+/* connected pairs in modal */
+.conn-hd{font-size:9px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-f);padding-bottom:5px;border-bottom:1px solid var(--paper-d);margin-bottom:8px;margin-top:4px;}
+.conn-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px;}
+.conn-item{display:flex;gap:6px;align-items:center;background:var(--paper-m);border-radius:var(--r);padding:6px 8px;border:1px solid var(--paper-d);}
+.conn-partner{font-size:11px;font-weight:500;flex:1;}
+.conn-flag{font-size:9px;font-weight:500;padding:1px 6px;border-radius:20px;}
+.conn-flag.watch{background:var(--blue-l);color:var(--blue-d);}
+.conn-flag.act{background:var(--red-l);color:var(--red-d);}
+.conn-flag.decide{background:var(--gray-l);color:var(--gray-d);}
+
+.save-note{font-size:10px;color:var(--ink-f);font-style:italic;text-align:center;margin-top:14px;}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="hdr">
+    <div class="hdr-kick">Event authenticity dashboard</div>
+    <h1>Is your event preserving culture<br>or diluting it?</h1>
+    <p>Use the sliders to score each dimension. Click any dimension button to enter detailed observations. Pair combinations ripple through each other's effective score.</p>
+  </div>
+
+  <!-- VITALITY -->
+  <div class="vit-bar">
+    <div class="vit-score">
+      <div class="vit-num" id="vit-num">5.0</div>
+      <div class="vit-lbl">Vitality</div>
+    </div>
+    <div class="vit-div"></div>
+    <div class="vit-right">
+      <div class="vit-title" id="vit-title">Holding ground</div>
+      <div class="vit-desc" id="vit-desc">Cultural identity is present but not yet protected. Some dimensions need attention before the event locks in its shape.</div>
+      <div class="vit-track"><div class="vit-fill" id="vit-fill" style="width:50%;background:var(--amber);"></div></div>
+      <div class="vit-ticks">
+        <span class="vit-tick">Dilution</span>
+        <span class="vit-tick">At risk</span>
+        <span class="vit-tick">Holding</span>
+        <span class="vit-tick">Evolving</span>
+        <span class="vit-tick">Living culture</span>
+      </div>
+      <div class="vit-ripple" id="vit-ripple"></div>
+    </div>
+  </div>
+
+  <!-- DIMENSION MODAL — rendered here in normal flow -->
+  <div class="dim-modal-wrap" id="dim-modal-wrap">
+    <div class="dim-modal">
+      <div class="dmo-hd">
+        <div class="dmo-title-group">
+          <div class="dmo-title" id="dmo-title">Culture</div>
+          <div class="dmo-sub" id="dmo-sub">Enter your observations for each parameter</div>
+        </div>
+        <button class="dmo-close" onclick="closeModal()" title="Close">✕</button>
+      </div>
+      <div class="dmo-body" id="dmo-body"></div>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <!-- TRACKER -->
+    <div class="tracker">
+      <div class="panel-hd">
+        <div class="panel-hd-title">Tracker</div>
+        <button class="reset-btn" onclick="resetAll()">Reset</button>
+      </div>
+      <div class="tracker-hint">Use sliders to score 1–10. Click a dimension name to enter detailed data and see how pairs affect each other.</div>
+      <div class="grp-lbl">Core dimensions</div>
+      <div id="core-dims"></div>
+      <div class="grp-lbl">Operational dimensions</div>
+      <div id="ops-dims"></div>
+    </div>
+
+    <!-- RIGHT -->
+    <div class="right">
+      <div class="radars">
+        <div class="radars-hd">Dimension map — effective scores (all 20 dimensions)</div>
+        <div class="radar-grid">
+          <div class="radar-box">
+            <div class="radar-lbl">Core (7)</div>
+            <canvas id="radar-core" width="210" height="180" role="img" aria-label="Core dimension radar — Culture, Authenticity, Experience, Narrative, Shared Identity, Legacy, Holistic Growth">Core radar</canvas>
+          </div>
+          <div class="radar-box">
+            <div class="radar-lbl">Operational (13)</div>
+            <canvas id="radar-ops" width="210" height="180" role="img" aria-label="Operational dimension radar — Strategy, Stakeholders, Budgeting, Content, Marketing, Quality, Scheduling, Procurement, Venue, Technology, Health &amp; Safety, Risk, Sustainability">Ops radar</canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="matrix">
+        <div class="matrix-hd">Action matrix</div>
+        <div class="controls">
+          <span class="ctrl-lbl">Stage</span>
+          <button class="pill on-all" onclick="setFilter('stage','all',this)">All</button>
+          <button class="pill" onclick="setFilter('stage','pre',this)">Pre-event</button>
+          <button class="pill" onclick="setFilter('stage','during',this)">During</button>
+          <button class="pill" onclick="setFilter('stage','post',this)">Post-event</button>
+          <div class="ctrl-div"></div>
+          <span class="ctrl-lbl">Action</span>
+          <button class="pill" onclick="setFilter('flag','watch',this)">Watch</button>
+          <button class="pill" onclick="setFilter('flag','act',this)">Act now</button>
+          <button class="pill" onclick="setFilter('flag','decide',this)">Decide</button>
+        </div>
+        <div class="summary">
+          <div class="scard"><div class="snum watch" id="c-watch">0</div><div class="slbl">Watch</div></div>
+          <div class="scard"><div class="snum act" id="c-act">0</div><div class="slbl">Act now</div></div>
+          <div class="scard"><div class="snum decide" id="c-decide">0</div><div class="slbl">Decide</div></div>
+        </div>
+        <div id="list" class="pair-list"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ── DIMENSIONS ── */
+const CORE_DIMS=[
+  {id:'Culture',label:'Culture',hint:'Rooted in living cultural practice',
+   params:[
+     {id:'community_ownership',label:'Community ownership',hint:'Who is the primary decision-maker for cultural expression?'},
+     {id:'artisan_presence',label:'Artisan presence',hint:'Are traditional artisans and custodians actively involved?'},
+     {id:'cultural_accuracy',label:'Cultural accuracy',hint:'Is the cultural portrayal accurate and unsimplified?'},
+     {id:'local_context',label:'Local context',hint:'Does the event reflect the specific local cultural context?'},
+   ]},
+  {id:'Authenticity',label:'Authenticity',hint:'Community governs expression',
+   params:[
+     {id:'auth_governance',label:'Governance structure',hint:'Is there a formal mechanism for community sign-off?'},
+     {id:'auth_curation',label:'Curation integrity',hint:'Are curators with genuine cultural knowledge involved?'},
+     {id:'auth_vs_commercial',label:'Authenticity vs commercial pressure',hint:'How much are commercial interests overriding authentic choices?'},
+   ]},
+  {id:'Experience',label:'Experience',hint:'Preserves cultural complexity',
+   params:[
+     {id:'exp_immersion',label:'Immersive depth',hint:'Does the experience create genuine immersion or passive observation?'},
+     {id:'exp_complexity',label:'Cultural complexity retained',hint:'Are unfamiliar, slow-paced elements preserved?'},
+     {id:'exp_participation',label:'Active participation',hint:'Can attendees create, not just consume?'},
+   ]},
+  {id:'Narrative',label:'Narrative',hint:'Authored by the community',
+   params:[
+     {id:'nar_authorship',label:'Narrative authorship',hint:'Who is writing the story of the event?'},
+     {id:'nar_coherence',label:'Coherence across touchpoints',hint:'Is the narrative consistent across content, marketing, signage?'},
+     {id:'nar_truth',label:'Cultural truth',hint:'Does the narrative reflect cultural reality or romanticise it?'},
+   ]},
+  {id:'Shared Identity',label:'Shared identity',hint:'Builds genuine belonging',
+   params:[
+     {id:'si_community',label:'Community sense of belonging',hint:'Do community members feel the event is theirs?'},
+     {id:'si_visitor',label:'Visitor-community convergence',hint:'Do visitors leave feeling connected to the community?'},
+   ]},
+  {id:'Legacy',label:'Legacy',hint:'Practices preserved for future',
+   params:[
+     {id:'leg_documentation',label:'Documentation',hint:'Are artforms and practices being documented each edition?'},
+     {id:'leg_custodians',label:'Custodian count',hint:'Is the number of active custodians stable or growing?'},
+     {id:'leg_economic',label:'Economic viability of custodians',hint:'Can artisans sustain themselves year-round?'},
+   ]},
+  {id:'Holistic Growth',label:'Holistic growth',hint:'Scale protects cultural depth',
+   params:[
+     {id:'hg_ceiling',label:'Growth ceiling defined',hint:'Is there a documented cap on footfall beyond which quality degrades?'},
+     {id:'hg_proportional',label:'Cultural budget grows proportionally',hint:'Does cultural programming budget grow with footfall?'},
+   ]},
+];
+
+const OPS_DIMS=[
+  {id:'Strategy',label:'Strategy',hint:'Cultural intent is embedded',
+   params:[
+     {id:'str_cultural_obj',label:'Cultural objective in strategy',hint:'Is cultural intent named and protected in the strategy document?'},
+     {id:'str_alignment',label:'Budget-strategy alignment',hint:'Does the budget allocation reflect stated strategic priorities?'},
+   ]},
+  {id:'Stakeholders',label:'Stakeholders',hint:'Community is a decision-maker',
+   params:[
+     {id:'stk_power',label:'Community decision-making power',hint:'Are community members decision-makers or only consultees?'},
+     {id:'stk_commercial',label:'Commercial stakeholder balance',hint:'Are commercial interests balanced against community interests?'},
+   ]},
+  {id:'Budgeting',label:'Budgeting',hint:'Artisan fees ring-fenced',
+   params:[
+     {id:'bud_artisan',label:'Artisan budget ring-fenced',hint:'Is community and artisan funding protected from reallocation?'},
+     {id:'bud_marketing_ratio',label:'Marketing vs cultural budget ratio',hint:'What proportion goes to promotion vs cultural programming?'},
+     {id:'bud_hse',label:'HSE budget protected',hint:'Is health, safety and emergency budget a non-negotiable fixed line?'},
+   ]},
+  {id:'Content',label:'Content',hint:'Reviewed for cultural accuracy',
+   params:[
+     {id:'con_review',label:'Cultural accuracy review',hint:'Is content reviewed by cultural custodians before programming locks?'},
+     {id:'con_complexity',label:'Cultural complexity in content',hint:'Does content retain complexity or flatten it for crowd appeal?'},
+     {id:'con_venue_fit',label:'Content-venue fit',hint:'Is every content format checked against venue capability before finalising?'},
+   ]},
+  {id:'Marketing',label:'Marketing',hint:'Promotion does not distort culture',
+   params:[
+     {id:'mkt_community_approval',label:'Community approval of materials',hint:'Does every marketing asset get community sign-off before going out?'},
+     {id:'mkt_narrative_accuracy',label:'Narrative accuracy in promotion',hint:'Does marketing deliver the event narrative accurately rather than simplifying for reach?'},
+     {id:'mkt_expectation_gap',label:'Expectation-experience gap',hint:'How well do marketing promises match what attendees actually experience?'},
+   ]},
+  {id:'Quality',label:'Quality',hint:'Evaluation includes cultural metrics',
+   params:[
+     {id:'qual_cultural_metrics',label:'Cultural metrics in framework',hint:'Are cultural depth and community satisfaction included as weighted quality indicators?'},
+     {id:'qual_legacy_indicators',label:'Legacy indicators tracked',hint:'Are custodian count, artform documentation, and year-round visibility in the post-event report?'},
+     {id:'qual_real_time',label:'Real-time tracking',hint:'Is experience quality tracked during the event, not just post-event?'},
+   ]},
+  {id:'Scheduling',label:'Scheduling',hint:'Timeline enables cultural sourcing',
+   params:[
+     {id:'sch_artisan_lead',label:'Artisan lead times protected',hint:'Are procurement timelines for local artisans set 6+ weeks earlier than commercial suppliers?'},
+     {id:'sch_unscripted_time',label:'Unscripted time built in',hint:'Does the programme include unscheduled time for organic cultural moments?'},
+     {id:'sch_budget_coupling',label:'Schedule-budget coupling',hint:'Is there an alert system that links timeline slippage to budget impact review?'},
+   ]},
+  {id:'Procurement',label:'Procurement',hint:'Cultural sourcing prioritised',
+   params:[
+     {id:'pro_local_allocation',label:'Local procurement allocation',hint:'Is there a minimum protected budget line for local and artisan procurement?'},
+     {id:'pro_cultural_brief',label:'Cultural accuracy in brief',hint:'Is cultural accuracy written into the procurement brief for all performers and vendors?'},
+     {id:'pro_legacy_custodians',label:'Legacy custodians prioritised',hint:'Are genuine custodians preferred over cheaper imitators, even at higher cost?'},
+   ]},
+  {id:'Venue',label:'Venue',hint:'Space supports cultural experience',
+   params:[
+     {id:'ven_experience_fit',label:'Experiential fit',hint:'Is every candidate venue assessed for sensory and cultural atmosphere, not just capacity?'},
+     {id:'ven_hse_codesign',label:'HSE co-design',hint:'Were venue layout and HSE plan designed simultaneously?'},
+     {id:'ven_tech_readiness',label:'Technology readiness',hint:'Has a full technical site survey confirmed power, connectivity, and spatial layout?'},
+   ]},
+  {id:'Technology',label:'Technology',hint:'Tech serves the event, not the reverse',
+   params:[
+     {id:'tec_venue_survey',label:'Site survey complete',hint:'Is technology deployment planned only after venue infrastructure is confirmed?'},
+     {id:'tec_experience_service',label:'Technology serves experience',hint:'Is technology used to deepen cultural experience, not substitute for it?'},
+   ]},
+  {id:'Health & Safety',label:'Health & Safety',hint:'Non-negotiable budget and plan',
+   params:[
+     {id:'hse_budget',label:'HSE budget ring-fenced',hint:'Is HSE budget a non-negotiable fixed line, not a residual after other costs?'},
+     {id:'hse_risk_integration',label:'Integrated with risk plan',hint:'Are HSE and risk managed as a single plan with one accountable owner?'},
+     {id:'hse_quality_indicator',label:'Incident rate in quality report',hint:'Is HSE incident rate included as a primary quality indicator post-event?'},
+   ]},
+  {id:'Risk',label:'Risk',hint:'Cultural risks are tracked',
+   params:[
+     {id:'risk_cultural',label:'Cultural risk in risk log',hint:'Are cultural misrepresentation and community withdrawal in the risk log?'},
+     {id:'risk_scale',label:'Scale-adjusted risk plan',hint:'Is the risk plan updated as the event grows?'},
+   ]},
+  {id:'Sustainability',label:'Sustainability',hint:'Viability beyond the event',
+   params:[
+     {id:'sus_env',label:'Environmental capacity ceiling',hint:'Is the environmental load documented and capped?'},
+     {id:'sus_cultural',label:'Cultural sustainability',hint:'Are artisan livelihoods viable between events?'},
+   ]},
+];
+
+const ALL_DIMS=[...CORE_DIMS,...OPS_DIMS];
+const CORE_IDS=new Set(CORE_DIMS.map(d=>d.id));
+
+let scores={},paramScores={},paramNotes={};
+ALL_DIMS.forEach(d=>{
+  scores[d.id]=5;
+  paramScores[d.id]={};
+  paramNotes[d.id]={};
+  d.params.forEach(p=>{paramScores[d.id][p.id]=5;paramNotes[d.id][p.id]='';});
+});
+
+/* ── PAIR DATA — all 46 pairs from original matrix ── */
+const DATA=[
+  {a:'Culture',b:'Authenticity',flag:'decide',stages:['pre'],types:['dep','cor','con'],action:'Decide upfront who governs cultural expression — if the community is not the authority before planning begins, pseudo-authenticity is already baked in.',reason:'Culture provides the raw material; authenticity is its validation. When community is used as raw material rather than as governor, this is a strategy decision made at inception — not recoverable later.'},
+  {a:'Culture',b:'Experience',flag:'act',stages:['pre','during'],types:['dep','cor','con'],action:'Audit every experience touchpoint against a cultural accuracy checklist. Remove any element that smooths out cultural complexity for visitor comfort.',reason:'Cultural depth separates immersive experience from surface spectacle. Experience design aestheticises culture for visitor comfort, removing unfamiliar edges that make culture real.'},
+  {a:'Culture',b:'Narrative',flag:'decide',stages:['pre'],types:['dep','cor','con'],action:'Decide who writes the event narrative. If written by an external agency without community sign-off, it will simplify or romanticise cultural complexity.',reason:'Narrative must be drawn from cultural truth. Authentic culture resists easy packaging, creating tension with any narrative that must be broadly legible.'},
+  {a:'Culture',b:'Holistic Growth',flag:'decide',stages:['pre','post'],types:['dep','cor','con'],action:'Decide the growth ceiling before scaling. Define what cultural depth metrics must remain stable as footfall grows — and build those into the growth strategy as non-negotiables.',reason:'Growth depends on cultural vitality but conflicts directly when scale prioritises volume over community ownership.'},
+  {a:'Culture',b:'Strategy',flag:'decide',stages:['pre'],types:['dep','cor','con'],action:'Embed cultural intent as a named, protected objective in the strategy document before operational planning begins.',reason:'When cultural intent is not operationalised in strategy, it becomes declared intent with no structural protection.'},
+  {a:'Culture',b:'Stakeholders',flag:'decide',stages:['pre'],types:['dep','cor','con'],action:'Designate community representatives as decision-makers — not consultees. If community voices are advisory, they will be overridden.',reason:'Community as stakeholder is the foundation of cultural representation. Commercial stakeholders will override community when agendas diverge.'},
+  {a:'Culture',b:'Budgeting',flag:'act',stages:['pre'],types:['dep','con'],action:'Ring-fence artisan and community fees as a fixed line before allocating any production or marketing budget. Make it non-negotiable.',reason:'Budget allocation is where cultural priorities are most visibly betrayed — and culture almost always loses.'},
+  {a:'Culture',b:'Content',flag:'act',stages:['pre','during'],types:['dep','cor','con'],action:'Review every content decision against cultural accuracy before programming is finalised. Remove content that flattens cultural complexity in favour of crowd appeal.',reason:'Content curated for broad appeal flattens the unfamiliar aspects of culture. Authentic resistance is removed by event design.'},
+  {a:'Culture',b:'Marketing',flag:'act',stages:['pre'],types:['con'],action:'Brief the marketing team on what cultural elements cannot be simplified, exoticised, or packaged for reach. Get community sign-off on all marketing materials before they go out.',reason:'Cultural commoditisation is driven primarily through marketing. Ungrounded promotion produces the pseudo-authenticity that is the central problem of large cultural events.'},
+  {a:'Culture',b:'Quality',flag:'decide',stages:['pre','post'],types:['dep','cor','con'],action:'Decide which cultural metrics will be included in the quality evaluation framework before the event — after the event, this is too late to instrument.',reason:'Quality frameworks must include cultural metrics or they default to footfall. Culture-blind quality evaluation actively rewards inauthentic events that perform well on visible metrics.'},
+  {a:'Authenticity',b:'Experience',flag:'act',stages:['pre','during'],types:['dep','cor','con'],action:'Protect the uncomfortable, unfamiliar, slow-paced elements of cultural experience. Do not smooth them out for visitor convenience — they are where authentic experience lives.',reason:'Experience design smooths out the rough, unfamiliar dimensions of culture in favour of visitor comfort. That hesitation is part of authentic experience.'},
+  {a:'Authenticity',b:'Stakeholders',flag:'decide',stages:['pre'],types:['dep','cor','con'],action:'Require community sign-off on all curatorial and programming decisions — verbal consultation is not enough when commercial stakeholders are at the table.',reason:'Sponsors, tourism boards and government consistently pressure toward commercially legible versions of culture that override community-governed authenticity.'},
+  {a:'Authenticity',b:'Budgeting',flag:'act',stages:['pre'],types:['con'],action:'Protect the curation budget from cost-cutting. Every budget cut to artisans, custodians, or cultural programming is a direct step toward pseudo-authenticity.',reason:'Budget pressure is the primary operational driver of inauthenticity. Cheaper replicas replace genuine artisans — every cut is a step toward pseudo-authenticity.'},
+  {a:'Authenticity',b:'Content',flag:'act',stages:['pre','during'],types:['dep','cor','con'],action:'Audit content against genuine cultural accuracy before programming is locked. Ask custodians and community members to review, not just organisers.',reason:'Content decisions under commercial pressure favour the familiar, spectacular, and broadly appealing over the genuine, complex, and slow-paced.'},
+  {a:'Authenticity',b:'Marketing',flag:'act',stages:['pre'],types:['con'],action:'Set a hard rule: no marketing material goes out without community approval. Marketing is the single largest mechanism through which pseudo-authenticity is produced and rewarded.',reason:'Footfall as the sole success metric makes faking authenticity the fastest way to win — and marketing is the mechanism through which this is operationalised.'},
+  {a:'Authenticity',b:'Quality',flag:'decide',stages:['pre','post'],types:['dep','cor','con'],action:'Define what authentic quality looks like before the event — in observable terms. Include visitor perception of genuineness and community satisfaction as weighted quality indicators.',reason:'An inauthentic event can score green on every operational metric while scoring red on every cultural one. Quality frameworks must measure authenticity or they actively reward its absence.'},
+  {a:'Experience',b:'Shared Identity',flag:'act',stages:['during'],types:['dep','cor','con'],action:'Design at least three active participation moments — experiences where attendees create, not just observe. Passive attendance produces FOMO, not shared identity.',reason:'Research shows passive participation produces FOMO-driven checklist behaviour rather than genuine shared identity formation.'},
+  {a:'Experience',b:'Budgeting',flag:'act',stages:['pre'],types:['con'],action:'Protect the sensory experience budget — lighting, sound, spatial design, performer quality — before production and marketing budgets are confirmed.',reason:'Budget cuts hit experience quality first. The multi-sensory layering that distinguishes immersive from passive attendance goes first.'},
+  {a:'Experience',b:'Venue',flag:'decide',stages:['pre'],types:['dep','cor','con'],action:'Evaluate every candidate venue for experiential fit, not just capacity. A venue that holds more people but degrades sensory quality or cultural atmosphere is a wrong choice.',reason:'Venues optimised for capacity over design actively degrade experiential quality. Accessibility and navigation failures are primarily venue failures.'},
+  {a:'Experience',b:'Marketing',flag:'act',stages:['pre'],types:['con'],action:'Align marketing expectations precisely with what the experience will actually deliver. Expectation mismatch is the most common and most damaging experience failure.',reason:'When marketing oversells, the expectation gap becomes the primary experience failure. Frustration and restlessness are named visitor states that result from this mismatch.'},
+  {a:'Experience',b:'Quality',flag:'watch',stages:['during','post'],types:['dep','cor'],action:'Track experience quality in real time — short pulse surveys at exit points. Do not wait for post-event feedback to discover experience failures.',reason:'Experience quality is measurable through immersive engagement, memory creation, and emotional connection. Quality frameworks that include experience metrics are the most direct way to measure cultural success.'},
+  {a:'Shared Identity',b:'Stakeholders',flag:'decide',stages:['pre'],types:['dep','cor','con'],action:'Decide whether the event is designed for the community or for tourists. Community representatives must hold decision-making authority, not advisory roles.',reason:'When commercial stakeholders dominate, community ownership — and with it, shared identity — is lost. The community that should be the protagonist becomes the performance.'},
+  {a:'Shared Identity',b:'Marketing',flag:'act',stages:['pre'],types:['con'],action:'Cap the marketing reach target at a level the community can absorb without being overwhelmed. Mass marketing that attracts outsider audiences at the cost of community identity is growth in the wrong direction.',reason:'When the event grows beyond its community base through mass marketing, the community becomes a backdrop — being at the cost of belonging.'},
+  {a:'Narrative',b:'Stakeholders',flag:'decide',stages:['pre'],types:['dep','cor','con'],action:'Align all stakeholders on a single event narrative before planning begins. Government, sponsors, community, and organisers must tell the same story.',reason:'Different stakeholders construct competing narratives that fragment coherence. When not aligned, the event tells multiple contradictory stories and visitors receive none of them clearly.'},
+  {a:'Narrative',b:'Content',flag:'act',stages:['pre','during'],types:['dep','cor'],action:'Run a narrative coherence audit across all content — programming, signage, performer briefings, food vendors, printed materials. Everything should tell the same story.',reason:'Content is the primary channel through which narrative is delivered. A strong narrative gives content direction, and strong content makes narrative legible.'},
+  {a:'Narrative',b:'Marketing',flag:'act',stages:['pre'],types:['dep','cor','con'],action:'Brief the marketing team on the narrative and require them to deliver it accurately — not simplify it for reach. Review all outgoing materials against the narrative before publishing.',reason:'Marketing simplification of narrative is the most common source of distortion. Promotion that oversimplifies sets expectations the event cannot meet.'},
+  {a:'Legacy',b:'Strategy',flag:'decide',stages:['pre'],types:['dep','cor','con'],action:'Include legacy metrics — artform documentation, custodian count, year-round visibility — as named strategic objectives before the event.',reason:'Short-term priorities routinely override legacy-building commitments. Legacy is the first thing dropped when strategy comes under pressure.'},
+  {a:'Legacy',b:'Stakeholders',flag:'decide',stages:['pre'],types:['dep','cor','con'],action:'Give custodians and artisans a formal seat in the planning structure — not as performers, but as cultural governors.',reason:'Custodians and artisans are currently the most marginalised stakeholder group. Without them at the centre, legacy is extracted rather than built.'},
+  {a:'Legacy',b:'Budgeting',flag:'act',stages:['pre'],types:['con'],action:'Allocate a dedicated documentation and artisan support budget before the planning cycle. This is the first budget line cut and the one with the highest cultural consequence.',reason:'Underfunding documentation and artisan support is the most direct financial cause of legacy erosion.'},
+  {a:'Legacy',b:'Procurement',flag:'act',stages:['pre'],types:['dep','cor','con'],action:'Procurement brief must prioritise genuine legacy custodians and traditional artisans over cheaper performers who can replicate the artform without knowing it. Pay the difference.',reason:'Custodians are often replaced by cheaper performers who replicate without genuine knowledge — easy replication is named as a direct consequence of poor procurement.'},
+  {a:'Legacy',b:'Quality',flag:'decide',stages:['pre','post'],types:['dep','cor','con'],action:'Add legacy indicators to the post-event evaluation report as standard — custodian count, artform documentation completed, and year-round visibility.',reason:'Events can score high on quality while systematically dismantling the cultural legacy they claim to celebrate. Legacy indicators must be in quality evaluation — they never are.'},
+  {a:'Legacy',b:'Sustainability',flag:'watch',stages:['pre','post'],types:['dep','cor'],action:'Track artisan economic viability year-round, not just during the event. When custodians cannot sustain themselves between events, the cultural practice disappears.',reason:'A sustainable cultural ecosystem — economically viable artisans, active custodians, documented practices — is the operational definition of living legacy.'},
+  {a:'Holistic Growth',b:'Strategy',flag:'decide',stages:['pre'],types:['dep','cor','con'],action:'Before growing the event, write a one-page cultural depth commitment: what must remain constant as the event scales. Make it binding and review it every edition.',reason:'Growth strategies are almost always scale-first — treating cultural depth as a constraint rather than a condition.'},
+  {a:'Holistic Growth',b:'Stakeholders',flag:'watch',stages:['pre','post'],types:['dep','cor','con'],action:'Monitor stakeholder power balance as the event grows. If commercial actors are gaining decision-making authority at the expense of community, intervene before it compounds.',reason:'As events grow, stakeholder power shifts toward commercial actors and away from community.'},
+  {a:'Holistic Growth',b:'Budgeting',flag:'act',stages:['pre'],types:['dep','cor','con'],action:'When the event grows, grow the cultural programming budget proportionally — not just production and marketing. A growth plan without proportional community budget increase is a dilution plan.',reason:'Marketing and production budgets grow while artisan and community budgets stay flat — the exact inverse of cultural priority.'},
+  {a:'Holistic Growth',b:'Marketing',flag:'decide',stages:['pre'],types:['dep','cor','con'],action:'Decide whether marketing will drive growth or cultural depth will. Set the growth target at the level cultural quality can sustain, not the level marketing can reach.',reason:'Mass-market positioning is the primary mechanism through which growth and cultural depth are set against each other.'},
+  {a:'Holistic Growth',b:'Quality',flag:'decide',stages:['pre','post'],types:['dep','cor','con'],action:'Update the quality framework every time the event grows significantly. Quality metrics designed for a 50,000 person event will not catch the failures of a 500,000 person event.',reason:'An event can double in size while halving in cultural quality — and existing frameworks will not catch it.'},
+  {a:'Holistic Growth',b:'Sustainability',flag:'decide',stages:['pre'],types:['con'],action:'Before growing the event, decide the environmental capacity ceiling. Growth that exceeds sustainable capacity is not holistic growth — it is extraction with a cultural veneer.',reason:'Growth and sustainability are in structural tension — larger footprint, greater environmental impact, more resource consumption.'},
+  {a:'Holistic Growth',b:'Risk',flag:'watch',stages:['pre','during'],types:['dep','cor'],action:'Update the risk log and contingency plans every time the event grows significantly. Risk exposure grows non-linearly with scale.',reason:'A risk plan designed for last year\'s event is already inadequate. Events that grow without growing their risk infrastructure accumulate risk that will eventually be realised.'},
+  {a:'Strategy',b:'Budgeting',flag:'decide',stages:['pre'],types:['dep','cor','con'],action:'Compare what the strategy declares as priorities against where the budget actually goes. If they do not match, the budget is the real strategy. Fix the budget before the planning cycle closes.',reason:'The gap between stated cultural intent and actual budget allocation is where most cultural dilution is operationalised.'},
+  {a:'Strategy',b:'Marketing',flag:'watch',stages:['pre','during'],types:['dep','cor','con'],action:'Monitor marketing output against strategic intent throughout the campaign. Marketing teams optimise for reach metrics — watch for drift from the event\'s cultural positioning.',reason:'Marketing optimises for reach and engagement metrics that diverge from strategic cultural intent.'},
+  {a:'Strategy',b:'Quality',flag:'decide',stages:['pre','post'],types:['dep','cor','con'],action:'Define quality success criteria before the event — not after it. Metrics defined post-event are designed to declare success, not measure it.',reason:'Quality metrics are often defined by the same team that sets strategy, creating blind spots.'},
+  {a:'Stakeholders',b:'Budgeting',flag:'act',stages:['pre'],types:['con'],action:'Audit budget allocation against stakeholder importance. If community and artisans are receiving the lowest financial allocation, reallocate before planning is finalised.',reason:'The stakeholders with the highest cultural importance receive the lowest financial allocation.'},
+  {a:'Stakeholders',b:'Content',flag:'act',stages:['pre'],types:['dep','cor','con'],action:'Give community stakeholders editorial authority over at least one content stream. Co-creator, not just performer.',reason:'Content decisions are typically made by organisers, with community as performers rather than as people who decide what gets performed.'},
+  {a:'Stakeholders',b:'Quality',flag:'decide',stages:['pre','post'],types:['dep','cor','con'],action:'Include community satisfaction and artisan economic outcome as weighted quality indicators. If absent, quality evaluation is organisers marking their own work.',reason:'Quality frameworks rarely include community satisfaction as a weighted metric, making quality evaluation structurally biased.'},
+  {a:'Scheduling',b:'Budgeting',flag:'watch',stages:['pre','during'],types:['dep','cor','con'],action:'Set a schedule-budget interdependency alert: any timeline slippage above two weeks triggers a budget impact review. Treat them as a coupled system, not independent plans.',reason:'Budget cuts force timeline compression, and timeline slippage creates budget overruns — a compounding cycle most likely to trigger cultural programming cuts.'},
+  {a:'Scheduling',b:'Procurement',flag:'act',stages:['pre'],types:['dep','cor','con'],action:'Lock procurement timelines for local artisans and traditional vendors six weeks earlier than standard commercial suppliers. Shortcutting this means defaulting to generic vendors.',reason:'Late scheduling forces rushed procurement, reducing the ability to source local artisans who require longer lead times and more relationship investment.'},
+  {a:'Scheduling',b:'Content',flag:'act',stages:['pre'],types:['dep','cor','con'],action:'Build unscheduled time into the programme. The organic, unscripted moments that research identifies as the most valuable experiential elements cannot happen in a fully time-boxed programme.',reason:'Tight schedules leave no room for content iteration, rehearsal, or the organic cultural moments that are some of the most valuable experiential elements.'},
+  {a:'Budgeting',b:'Procurement',flag:'act',stages:['pre'],types:['dep','cor','con'],action:'Set a minimum local procurement allocation in the budget before the procurement brief goes out. Without a protected budget line, cost minimisation will always win over cultural sourcing.',reason:'Cost minimisation in procurement consistently undermines quality and local sourcing commitments. The cheapest option is almost never the most culturally aligned one.'},
+  {a:'Budgeting',b:'Content',flag:'act',stages:['pre'],types:['dep','cor','con'],action:'Protect content budget from reallocation to production infrastructure. Quality performers and skilled curation are exactly the things cut when budgets are tight.',reason:'Content is routinely underfunded relative to production infrastructure and marketing.'},
+  {a:'Budgeting',b:'Venue',flag:'watch',stages:['pre'],types:['dep','cor','con'],action:'Monitor venue budget against cultural programming budget ratio. If venue costs are crowding out artisan fees and community programming, renegotiate venue terms or find an alternative.',reason:'Venue cost overruns crowd out budget for cultural programming and artisan fees. When the venue costs more than planned, the community budget absorbs the deficit.'},
+  {a:'Budgeting',b:'Marketing',flag:'decide',stages:['pre'],types:['dep','cor','con'],action:'Cap marketing budget as a percentage of total budget — and protect artisan and community budget from being raided to fund marketing overruns.',reason:'Events spend more on telling people the culture is authentic than on making it so.'},
+  {a:'Budgeting',b:'Health & Safety',flag:'act',stages:['pre'],types:['con'],action:'Treat HSE as a non-negotiable budget line — not a percentage of what is left over. An HSE failure is the most expensive and most reputationally damaging outcome possible.',reason:'HSE is systematically underfunded — treated as a compliance cost rather than a value investment, making it one of the first budget lines to be reduced.'},
+  {a:'Procurement',b:'Content',flag:'act',stages:['pre'],types:['dep','cor','con'],action:'Write cultural accuracy into the procurement brief for all performers, vendors, and content suppliers. The artisan replaced by a cheaper imitator produces content that looks the same but means something entirely different.',reason:'Cost-driven procurement delivers lower-quality or culturally misaligned content. The artisan replaced by a cheaper performer produces content that looks the same but means something entirely different.'},
+  {a:'Content',b:'Venue',flag:'decide',stages:['pre'],types:['dep','cor','con'],action:'Conduct a content-venue fit assessment before locking in either. Every major content format — performance type, crowd scale, sensory requirements — must be checked against venue capability.',reason:'Mismatch between content design and venue capacity or layout is one of the most common and damaging operational conflicts. A performance designed for intimacy fails at scale, and vice versa.'},
+  {a:'Content',b:'Marketing',flag:'act',stages:['pre'],types:['dep','cor','con'],action:'Brief marketing on what content cannot be simplified for promotion. The aspects of content most marketable are rarely the aspects most culturally significant.',reason:'Marketing selects and simplifies from content in ways that misrepresent the full event experience.'},
+  {a:'Content',b:'Quality',flag:'watch',stages:['during','post'],types:['dep','cor'],action:'Track audience engagement per content session during the event. Low engagement in cultural programming is the earliest signal of a quality failure.',reason:'Content quality is a primary, directly measurable quality indicator.'},
+  {a:'Venue',b:'Technology',flag:'act',stages:['pre'],types:['dep','cor','con'],action:'Conduct a full technical site survey before any technology is procured. Venue power, connectivity, and spatial layout must be confirmed as capable before technology deployment is planned.',reason:'Venue limitations frequently constrain technology deployment in ways only discovered on-site, forcing last-minute compromises that degrade content delivery and visitor experience.'},
+  {a:'Venue',b:'Health & Safety',flag:'act',stages:['pre'],types:['dep','cor'],action:'Co-design venue layout and HSE plan simultaneously — they are the same problem. A venue selected without HSE input is a safety liability.',reason:'Venue is the primary HSE environment. HSE compliance, crowd flow management, accessibility, and signage are venue CSFs that are simultaneously HSE requirements.'},
+  {a:'Venue',b:'Risk',flag:'act',stages:['pre'],types:['dep','cor','con'],action:'Complete a venue-specific risk assessment before the venue contract is signed. Venue risk is systematically underestimated — by the time a problem is discovered on-site, it is too late to fix.',reason:'Venue failures — structural issues, capacity overruns, infrastructure breakdown — are among the highest-impact operational risks, yet venue selection decisions are typically made before risk assessment.'},
+  {a:'Marketing',b:'Quality',flag:'watch',stages:['pre','post'],types:['cor','con'],action:'After the event, compare marketing promise against audience-reported experience. If the gap is large, redesign the marketing brief — not just the execution.',reason:'The expectation gap between marketing promise and event reality is the most common and visible quality failure. Marketing declares success in reach; quality refutes it in experience.'},
+  {a:'Health & Safety',b:'Risk',flag:'act',stages:['pre','during'],types:['dep','cor'],action:'Treat HSE and risk as a single integrated plan with a single accountable owner. An HSE failure is always a risk failure — managing them separately creates gaps.',reason:'HSE failures are the highest-consequence risk category. A risk log that does not foreground HSE scenarios is not a credible risk log.'},
+  {a:'Health & Safety',b:'Quality',flag:'watch',stages:['during','post'],types:['dep','cor'],action:'Include HSE incident rate in the post-event quality report as a primary indicator. An event that injures attendees has failed on quality regardless of how it performs on any other metric.',reason:'HSE outcomes are a non-negotiable quality indicator. An event that injures attendees has failed on quality regardless of how it performs on other metrics. HSE performance is the quality floor.'},
+];
+
+const FLAG_LABEL={watch:'Watch',act:'Act now',decide:'Decide'};
+const FLAG_ICON={watch:'W',act:'A',decide:'D'};
+const PIP_COLORS=['#c0392b','#d35400','#c8812a','#b8a000','#7aaa3a','#1D9E75','#1D9E75','#1D9E75','#1D9E75','#085041'];
+function pipColor(v){return PIP_COLORS[Math.max(0,Math.min(9,Math.round(v)-1))];}
+
+/* ── RIPPLE ENGINE ── */
+function computeEffective(){
+  const adj={};ALL_DIMS.forEach(d=>adj[d.id]=0);
+  DATA.forEach(pair=>{
+    const sa=scores[pair.a]||5,sb=scores[pair.b]||5;
+    pair.types.forEach(t=>{
+      if(t==='dep'){if(sa<5)adj[pair.b]-=(5-sa)*0.25;else if(sa>7)adj[pair.b]+=(sa-7)*0.1;}
+      if(t==='cor'){const g=Math.abs(sa-sb);if(g>2){adj[pair.a]-=g*0.08;adj[pair.b]-=g*0.08;}}
+      if(t==='con'){const g=sa-sb;if(g>3)adj[pair.b]-=g*0.12;else if(g<-3)adj[pair.a]-=-g*0.12;}
+    });
+  });
+  const eff={};
+  ALL_DIMS.forEach(d=>eff[d.id]=Math.max(1,Math.min(10,scores[d.id]+adj[d.id])));
+  return eff;
+}
+
+function rippleItems(dimId,eff){
+  const items=[];
+  DATA.forEach(pair=>{
+    const other=pair.a===dimId?pair.b:pair.b===dimId?pair.a:null;
+    if(!other)return;
+    const sa=scores[pair.a]||5,sb=scores[pair.b]||5;
+    pair.types.forEach(t=>{
+      if(t==='dep'&&pair.a===dimId&&sa<5)items.push({other,type:'drag',text:`Dragging ${other} down`});
+      if(t==='dep'&&pair.b===dimId&&scores[pair.a]<5)items.push({other:pair.a,type:'drag',text:`${pair.a}'s low score drags this down`});
+      if(t==='cor'&&Math.abs(sa-sb)>3)items.push({other,type:'tension',text:`Score gap creates tension with ${other}`});
+      if(t==='con'&&Math.abs(sa-sb)>3){
+        const low=sa<sb?dimId:other;
+        if(low===dimId)items.push({other,type:'drag',text:`Conflict with high-scoring ${other} suppresses this`});
+        else items.push({other,type:'drag',text:`Conflict with low-scoring ${other} creates instability`});
+      }
+    });
+  });
+  const seen=new Set();
+  return items.filter(i=>{const k=i.other+i.type;if(seen.has(k))return false;seen.add(k);return true;}).slice(0,6);
+}
+
+/* ── VITALITY LEVELS ── */
+const LEVELS=[
+  {min:0,  max:2.5,title:'Active dilution',   desc:'Cultural identity is being structurally eroded. Commercial pressures are overriding community ownership. Immediate intervention needed.',color:'#c0392b'},
+  {min:2.5,max:4,  title:'At serious risk',   desc:'Several foundational dimensions are weak. The event risks becoming a cultural surface rather than a living practice.',color:'#d35400'},
+  {min:4,  max:5.5,title:'Holding ground',    desc:'Cultural identity is present but not yet protected. Some dimensions need attention before the event locks in its shape.',color:'#c8812a'},
+  {min:5.5,max:7,  title:'Stable and growing',desc:'Most dimensions are managed with intent. Focused effort on weaker areas will move this into genuine cultural evolution.',color:'#7aaa3a'},
+  {min:7,  max:8.5,title:'Evolving well',     desc:'Cultural depth is being actively protected and grown. Community ownership is evident.',color:'#1D9E75'},
+  {min:8.5,max:11, title:'Living culture',    desc:'The event is a genuine custodian of cultural identity. Community is at the centre. Legacy is being built, not extracted.',color:'#085041'},
+];
+
+/* ── CHARTS ── */
+let chartCore=null,chartOps=null;
+function makeRadar(id,dims,fill,stroke){
+  const ctx=document.getElementById(id).getContext('2d');
+  const g='rgba(30,30,30,0.07)',t='rgba(30,30,30,0.3)',l='rgba(30,30,30,0.45)';
+  return new Chart(ctx,{type:'radar',
+    data:{labels:dims.map(d=>d.label),datasets:[{data:dims.map(d=>scores[d.id]),backgroundColor:fill,borderColor:stroke,borderWidth:1.5,pointBackgroundColor:stroke,pointRadius:3}]},
+    options:{responsive:false,animation:{duration:200},
+      scales:{r:{min:0,max:10,ticks:{stepSize:2,font:{size:8},color:t,backdropColor:'transparent'},grid:{color:g},angleLines:{color:g},pointLabels:{font:{size:9,family:"'DM Sans',sans-serif"},color:l}}},
+      plugins:{legend:{display:false},tooltip:{enabled:false}}}});
+}
+function initCharts(){
+  chartCore=makeRadar('radar-core',CORE_DIMS,'rgba(200,129,42,0.12)','#c8812a');
+  chartOps=makeRadar('radar-ops',OPS_DIMS,'rgba(30,30,30,0.1)','#4a4845');
+}
+function updateRadars(eff){
+  chartCore.data.datasets[0].data=CORE_DIMS.map(d=>eff[d.id]);chartCore.update('none');
+  chartOps.data.datasets[0].data=OPS_DIMS.map(d=>eff[d.id]);chartOps.update('none');
+}
+
+/* ── BUILD TRACKER ── */
+function buildDims(){
+  function row(d){
+    const v=scores[d.id];
+    const pips=Array.from({length:10},(_,i)=>`<div class="dim-pip" style="background:${i<v?pipColor(v):'var(--paper-d)'};"></div>`).join('');
+    return`<div class="dim-row">
+      <div class="dim-top">
+        <button class="dim-btn" type="button" onclick="openModal('${d.id}')">${d.label} <span class="arrow">↗</span></button>
+        <span class="dim-eff" id="eff-${d.id}">${v.toFixed(1)}</span>
+      </div>
+      <input type="range" min="1" max="10" value="${v}" step="1" id="slider-${d.id}" oninput="updateScore('${d.id}',+this.value)"/>
+      <div class="dim-pips" id="pips-${d.id}">${pips}</div>
+    </div>`;
+  }
+  document.getElementById('core-dims').innerHTML=CORE_DIMS.map(row).join('');
+  document.getElementById('ops-dims').innerHTML=OPS_DIMS.map(row).join('');
+}
+
+function updatePips(id,v){
+  const w=document.getElementById('pips-'+id);
+  if(!w)return;
+  w.querySelectorAll('.dim-pip').forEach((p,i)=>{p.style.background=i<Math.round(v)?pipColor(v):'var(--paper-d)';});
+}
+
+/* ── FULL UPDATE ── */
+function fullUpdate(){
+  const eff=computeEffective();
+  ALL_DIMS.forEach(d=>{
+    const el=document.getElementById('eff-'+d.id);if(!el)return;
+    const delta=eff[d.id]-scores[d.id];
+    el.innerHTML=eff[d.id].toFixed(1)+(Math.abs(delta)>0.05?` <span class="adj">(${delta>0?'+':''}${delta.toFixed(1)})</span>`:'');
+  });
+  // vitality
+  const effVals=ALL_DIMS.map(d=>eff[d.id]);
+  const avg=effVals.reduce((a,b)=>a+b,0)/effVals.length;
+  const rawAvg=ALL_DIMS.map(d=>scores[d.id]).reduce((a,b)=>a+b,0)/ALL_DIMS.length;
+  const lvl=LEVELS.find(l=>avg>=l.min&&avg<l.max)||LEVELS[LEVELS.length-1];
+  document.getElementById('vit-num').textContent=avg.toFixed(1);
+  document.getElementById('vit-num').style.color=lvl.color;
+  document.getElementById('vit-title').textContent=lvl.title;
+  document.getElementById('vit-desc').textContent=lvl.desc;
+  document.getElementById('vit-fill').style.width=Math.round((avg/10)*100)+'%';
+  document.getElementById('vit-fill').style.background=lvl.color;
+  const d=avg-rawAvg;
+  document.getElementById('vit-ripple').textContent=Math.abs(d)>0.3?`${d<0?'↓':'↑'} Pair interactions are ${d<0?'suppressing':'lifting'} the effective score by ${Math.abs(d).toFixed(1)} points vs raw inputs`:'';
+  updateRadars(eff);
+  render(eff);
+  // refresh modal if open
+  if(currentModalDim)refreshModalRipple(currentModalDim,eff);
+}
+
+function updateScore(id,v){
+  scores[id]=v;
+  updatePips(id,v);
+  const sl=document.getElementById('slider-'+id);if(sl)sl.value=v;
+  const ms=document.getElementById('modal-slider-main');if(ms&&currentModalDim===id){ms.value=v;document.getElementById('modal-val-main').textContent=v;}
+  fullUpdate();
+}
+
+/* ── FILTER ── */
+let stageFilter='all',flagFilter='all',expanded=new Set();
+
+function matches(d){
+  if(flagFilter!=='all'&&d.flag!==flagFilter)return false;
+  if(stageFilter!=='all'&&!d.stages.includes(stageFilter))return false;
+  return true;
+}
+
+function pairUrgency(d,eff){
+  const s=Math.min(eff[d.a]||5,eff[d.b]||5);
+  if(d.flag==='act'&&s<=4)return'high';
+  if(d.flag==='act'||(d.flag==='decide'&&s<=4))return'med';
+  return'low';
+}
+
+/* ── RENDER MATRIX ── */
+function render(eff){
+  if(!eff)eff=computeEffective();
+  const list=document.getElementById('list');
+  const sorted=[...DATA.filter(matches)].sort((a,b)=>{
+    const o={high:0,med:1,low:2},fo={act:0,decide:1,watch:2};
+    const ua=pairUrgency(a,eff),ub=pairUrgency(b,eff);
+    return o[ua]!==o[ub]?o[ua]-o[ub]:fo[a.flag]-fo[b.flag];
+  });
+  let wc=0,ac=0,dc=0;
+  sorted.forEach(d=>{if(d.flag==='watch')wc++;else if(d.flag==='act')ac++;else dc++;});
+  document.getElementById('c-watch').textContent=wc;
+  document.getElementById('c-act').textContent=ac;
+  document.getElementById('c-decide').textContent=dc;
+  if(!sorted.length){list.innerHTML='<div class="empty">No pairs match the current filters.</div>';return;}
+  const secs={};
+  sorted.forEach(d=>{
+    const ic=n=>CORE_IDS.has(n);
+    const s=ic(d.a)&&ic(d.b)?'Core × Core':ic(d.a)||ic(d.b)?'Core × Operational':'Operational × Operational';
+    if(!secs[s])secs[s]=[];secs[s].push(d);
+  });
+  let html='';
+  ['Core × Core','Core × Operational','Operational × Operational'].forEach(sec=>{
+    if(!secs[sec])return;
+    html+=`<div class="sec-sep">${sec}</div>`;
+    secs[sec].forEach(d=>{
+      const key=d.a+'|'+d.b,isOpen=expanded.has(key),urg=pairUrgency(d,eff);
+      const ea=(eff[d.a]||5).toFixed(1),eb=(eff[d.b]||5).toFixed(1);
+      const rp=d.types.map(t=>`<span class="rpill ${t}">${t==='dep'?'Dep':t==='cor'?'Cor':'Con'}</span>`).join('');
+      const st=d.stages.map(s=>s==='pre'?'Pre-event':s==='during'?'During':'Post-event').join(', ');
+      const rNote=eff[d.a]!==scores[d.a]||eff[d.b]!==scores[d.b]?`<div class="pair-ripple-note">Effective scores: ${d.a} ${ea} · ${d.b} ${eb} (pair interactions applied)</div>`:'';
+      html+=`<div class="pair-card ${urg==='high'?'urg-high':urg==='med'?'urg-med':''}${isOpen?' expanded':''}">
+        <div class="pair-hd" onclick="toggle('${key}')">
+          <span class="flag ${d.flag}">${FLAG_LABEL[d.flag]}</span>
+          <span class="pair-names">${d.a}<span>×</span>${d.b}</span>
+          <div class="rel-pills">${rp}</div>
+          <span class="pair-eff">${ea}·${eb}</span>
+          <span class="chevron${isOpen?' open':''}">▾</span>
+        </div>
+        <div class="pair-body${isOpen?' show':''}">
+          ${rNote}
+          <div class="action-row"><div class="action-icon ${d.flag}">${FLAG_ICON[d.flag]}</div><div class="action-text">${d.action}</div></div>
+          <div class="meta-row"><span class="meta-item"><b>Stage:</b> ${st}</span><span class="meta-item"><b>Rel:</b> ${d.types.join(', ')}</span></div>
+          <div class="reason-text">${d.reason}</div>
+        </div>
+      </div>`;
+    });
+  });
+  list.innerHTML=html;
+}
+
+function toggle(key){if(expanded.has(key))expanded.delete(key);else expanded.add(key);render();}
+
+function setFilter(type,val,btn){
+  if(type==='stage'){
+    stageFilter=val;
+    document.querySelectorAll('.controls .pill').forEach(b=>{if(['all','pre-event','during','post-event'].includes(b.textContent.trim().toLowerCase()))b.className='pill';});
+    btn.className='pill on-'+val;
+  }else{
+    if(flagFilter===val){flagFilter='all';btn.className='pill';}
+    else{flagFilter=val;document.querySelectorAll('.controls .pill').forEach(b=>{if(['watch','act now','decide'].includes(b.textContent.trim().toLowerCase()))b.className='pill';});btn.className='pill on-'+val;}
+  }
+  render();
+}
+
+/* ── MODAL ── */
+let currentModalDim=null;
+
+const SCORING_BANDS=[
+  {range:'1–2',label:'Absent / broken',bg:'#FCEBEB',color:'#791F1F'},
+  {range:'3–4',label:'Weak / at risk',bg:'#FAEEDA',color:'#633806'},
+  {range:'5–6',label:'Partial / holding',bg:'#F1EFE8',color:'#444441'},
+  {range:'7–8',label:'Strong / active',bg:'#E1F5EE',color:'#085041'},
+  {range:'9–10',label:'Embedded / leading',bg:'#E6F1FB',color:'#0C447C'},
+];
+
+function openModal(dimId){
+  const dim=ALL_DIMS.find(d=>d.id===dimId);
+  if(!dim){console.warn('Dim not found:',dimId);return;}
+  currentModalDim=dimId;
+  document.getElementById('dmo-title').textContent=dim.label;
+  document.getElementById('dmo-sub').textContent=dim.hint;
+  buildModalBody(dim);
+  document.getElementById('dim-modal-wrap').classList.add('show');
+  // scroll modal into view
+  document.getElementById('dim-modal-wrap').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function closeModal(){
+  document.getElementById('dim-modal-wrap').classList.remove('show');
+  currentModalDim=null;
+}
+
+function refreshModalRipple(dimId,eff){
+  const el=document.getElementById('modal-ripple-content');
+  if(!el)return;
+  el.innerHTML=buildRippleHTML(dimId,eff);
+  // also update eff display
+  const effV=eff[dimId];
+  const v=scores[dimId];
+  const delta=effV-v;
+  const big=document.getElementById('modal-score-big');
+  if(big){big.textContent=effV.toFixed(1);big.style.color=pipColor(Math.round(effV));}
+  const lbl=document.getElementById('modal-eff-lbl');
+  if(lbl)lbl.textContent=`Raw input: ${v}/10 · Pair adjustment: ${Math.abs(delta)>0.05?(delta>0?'+':'')+delta.toFixed(1):'none'}`;
+}
+
+function buildRippleHTML(dimId,eff){
+  const items=rippleItems(dimId,eff);
+  if(!items.length)return`<div class="ripple-none">No significant pair interactions at current scores.</div>`;
+  return items.map(i=>`<div class="ripple-row">
+    <span class="ripple-partner">${i.other}</span>
+    <span class="ripple-effect ${i.type==='drag'?'ripple-drag':i.type==='tension'?'ripple-tension':'ripple-lift'}">${i.type==='drag'?'↓ suppressing':i.type==='tension'?'~ tension':'↑ lifting'}</span>
+  </div>`).join('');
+}
+
+function buildModalBody(dim){
+  const eff=computeEffective();
+  const v=scores[dim.id],effV=eff[dim.id],delta=effV-v;
+  const deltaStr=Math.abs(delta)>0.05?(delta>0?'+':'')+delta.toFixed(1):'none';
+  const connPairs=DATA.filter(d=>d.a===dim.id||d.b===dim.id);
+
+  const scoringGuide=`<div class="scoring-guide">
+    <div class="sg-title">Scoring guide — how to rate this dimension</div>
+    <div class="sg-grid">${SCORING_BANDS.map(b=>`<div class="sg-band" style="background:${b.bg};color:${b.color};">
+      <div class="sg-num">${b.range}</div>
+      <div class="sg-desc">${b.label}</div>
+    </div>`).join('')}</div>
+  </div>`;
+
+  const scoreRow=`<div class="dmo-score-row">
+    <div id="modal-score-big" class="dmo-score-big" style="color:${pipColor(Math.round(effV))}">${effV.toFixed(1)}</div>
+    <div class="dmo-score-meta">
+      <div class="dmo-score-lbl">Effective score (pair-adjusted)</div>
+      <div class="dmo-slider-row">
+        <input type="range" min="1" max="10" value="${v}" step="1" id="modal-slider-main" oninput="updateScoreFromModal('${dim.id}',+this.value)"/>
+        <span id="modal-val-main" class="dmo-slider-val">${v}</span>
+      </div>
+      <div id="modal-eff-lbl" class="dmo-eff-lbl">Raw input: ${v}/10 · Pair adjustment: ${deltaStr}</div>
+    </div>
+  </div>`;
+
+  const rippleBox=`<div class="ripple-box">
+    <div class="ripple-box-title">How other dimensions affect this score</div>
+    <div id="modal-ripple-content">${buildRippleHTML(dim.id,eff)}</div>
+  </div>`;
+
+  const params=`<div class="params-hd">Parameters — score and describe what you observe</div>
+  <div class="param-grid">${dim.params.map(p=>`
+  <div class="param-block">
+    <div class="param-name">${p.label}</div>
+    <div class="param-hint">${p.hint}</div>
+    <div class="param-score-row">
+      <input type="range" min="1" max="10" value="${paramScores[dim.id][p.id]}" step="1"
+        oninput="saveParamScore('${dim.id}','${p.id}',+this.value,this)"/>
+      <div class="param-score-num" id="ps-${p.id}">${paramScores[dim.id][p.id]}</div>
+    </div>
+    <textarea class="param-textarea" rows="2" placeholder="What do you observe?"
+      oninput="saveNote('${dim.id}','${p.id}',this.value)">${paramNotes[dim.id][p.id]||''}</textarea>
+  </div>`).join('')}</div>`;
+
+  const connGrid=`<div class="conn-hd">Connected pairs involving ${dim.label}</div>
+  <div class="conn-grid">${connPairs.map(d=>{
+    const partner=d.a===dim.id?d.b:d.a;
+    return`<div class="conn-item">
+      <span class="conn-partner">${partner}</span>
+      <span class="conn-flag ${d.flag}">${FLAG_LABEL[d.flag]}</span>
+    </div>`;
+  }).join('')}</div>`;
+
+  document.getElementById('dmo-body').innerHTML=scoringGuide+scoreRow+rippleBox+params+connGrid+`<div class="save-note">Scores and notes are saved automatically.</div>`;
+}
+
+function updateScoreFromModal(id,v){
+  scores[id]=v;
+  const sl=document.getElementById('slider-'+id);if(sl)sl.value=v;
+  updatePips(id,v);
+  document.getElementById('modal-val-main').textContent=v;
+  fullUpdate();
+}
+
+function saveNote(dimId,paramId,val){
+  paramNotes[dimId][paramId]=val;
+  recalcFromParams(dimId);
+}
+
+function saveParamScore(dimId,paramId,v){
+  paramScores[dimId][paramId]=v;
+  const el=document.getElementById('ps-'+paramId);if(el)el.textContent=v;
+  recalcFromParams(dimId);
+}
+
+function recalcFromParams(dimId){
+  const dim=ALL_DIMS.find(d=>d.id===dimId);if(!dim)return;
+  const avg=Math.round(dim.params.map(p=>paramScores[dimId][p.id]).reduce((a,b)=>a+b,0)/dim.params.length);
+  scores[dimId]=avg;
+  const sl=document.getElementById('slider-'+dimId);if(sl)sl.value=avg;
+  const ms=document.getElementById('modal-slider-main');if(ms)ms.value=avg;
+  const mv=document.getElementById('modal-val-main');if(mv)mv.textContent=avg;
+  updatePips(dimId,avg);
+  fullUpdate();
+}
+
+function resetAll(){
+  ALL_DIMS.forEach(d=>{
+    scores[d.id]=5;
+    const sl=document.getElementById('slider-'+d.id);if(sl)sl.value=5;
+    updatePips(d.id,5);
+    d.params.forEach(p=>{paramScores[d.id][p.id]=5;paramNotes[d.id][p.id]='';});
+  });
+  closeModal();expanded.clear();fullUpdate();
+}
+
+buildDims();initCharts();fullUpdate();
+</script>
+</body>
+</html>

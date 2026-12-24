@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LOCA · Har Sheher Ka Apna Swad</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&family=Pinyon+Script&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper: #f5ede0; --card: #fbf6ee; --tint: #ece1cd; --ink: #2b1c14; --ink2: #5a4638; --mute: #8f7d6c;
+  --choc: #4a2c1d; --brown: #6b3a22; --teal: #015c55; --orange: #d96800; --navy: #2a4853; --sand: #fee9b2; --olive: #6b5c33; --cream: #fbe7b5;
+  --serif: "Times New Roman", Times, "Liberation Serif", serif; --sans: "Jost", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 15px/1.5 var(--sans); -webkit-font-smoothing: antialiased; }
+body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 90; opacity: .45; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .18 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+img { display: block; max-width: 100%; }
+h2, h3, h4 { font-family: var(--serif); font-weight: 400; margin: 0; letter-spacing: -.01em; }
+h2 { font-size: clamp(28px, 2.6vw, 36px); line-height: 1.1; }
+h3 { font-size: 22px; line-height: 1.15; }
+h4 { font-size: 20px; line-height: 1.15; }
+p { margin: 0; }
+.wrap { width: min(1180px, 88vw); margin: 0 auto; position: relative; }
+section { position: relative; padding: 84px 0; }
+.eyebrow { font: 500 11px/1 var(--sans); letter-spacing: .22em; text-transform: uppercase; color: var(--orange); margin-bottom: 14px; }
+.lead { font-size: 15px; line-height: 1.5; color: var(--ink2); }
+.it { font-family: var(--serif); font-style: italic; }
+.src { font-size: 11.5px; color: var(--mute); margin-top: 12px; line-height: 1.45; }
+.head { display: block; margin-bottom: 26px; }
+.head .lead { margin-top: 8px; max-width: 720px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; }
+.how { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: var(--ink2); background: var(--tint); padding: 6px 12px 6px 8px; border-radius: 999px; }
+.how::before { content: ""; width: 16px; height: 16px; border-radius: 50%; background: var(--orange); box-shadow: 0 0 0 0 rgba(217, 104, 0, .5); animation: ping 1.8s infinite; }
+@keyframes ping { 70% { box-shadow: 0 0 0 7px rgba(217, 104, 0, 0); } 100% { box-shadow: 0 0 0 0 rgba(217, 104, 0, 0); } }
+.sim { display: inline-flex; font-size: 11.5px; color: var(--ink2); background: #f8dcbc; padding: 5px 12px; border-radius: 999px; }
+.btns { display: flex; flex-wrap: wrap; gap: 6px; }
+.btn { font: 500 12.5px var(--sans); border: 0; background: var(--tint); color: var(--ink); padding: 8px 16px; border-radius: 999px; cursor: pointer; transition: background .25s, color .25s; }
+.btn:hover { background: #e1d2b8; }
+.btn.on { background: var(--ink); color: var(--paper); }
+.row-how { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin-bottom: 18px; }
+
+/* info box with an icon tile (the house style for every box) */
+.ib { background: var(--card); border-radius: 18px; padding: 20px 22px; display: grid; grid-template-columns: 50px 1fr; gap: 16px; align-items: start; transition: transform .35s cubic-bezier(.22, 1, .36, 1), box-shadow .35s; }
+.ib:hover { transform: translateY(-4px); box-shadow: 0 14px 30px -18px rgba(43, 28, 20, .45); }
+.ib h4 { margin-bottom: 4px; }
+.ib p, .ib li { font-size: 13.5px; color: var(--ink2); }
+.ib ul { margin: 4px 0 0; padding-left: 16px; display: grid; gap: 2px; }
+.tile { width: 50px; height: 50px; display: grid; place-items: center; position: relative; --icd: var(--card); }
+.tile svg { width: 46px; height: 46px; color: var(--choc); transition: transform .45s cubic-bezier(.22, 1.6, .36, 1); }
+.ib:hover .tile svg { transform: rotate(-8deg) scale(1.08); }
+.tile.big { width: 64px; height: 64px; } .tile.big svg { width: 60px; height: 60px; }
+.gapline .tile svg { color: var(--sand); } .gapline .tile { --icd: var(--ink); }
+.pers .fa .tile svg, .flav .f .tile svg { color: #fbe7b5; } .pers .fa .tile, .flav .f .tile { --icd: transparent; }
+.citybox.lightbg .flav .f .tile svg { color: var(--olive); }
+.steps .ib.on .tile svg { color: var(--cream); } .steps .ib.on .tile { --icd: var(--ink); }
+.road .lane .tile { --icd: var(--paper); }
+
+.rv { opacity: 0; transform: translateY(22px); transition: opacity .8s ease, transform .9s cubic-bezier(.22, 1, .36, 1); transition-delay: var(--d, 0s); }
+.rv.in { opacity: 1; transform: none; }
+
+#prog { position: fixed; top: 0; left: 0; height: 3px; background: var(--orange); z-index: 100; width: 0; }
+#nav { position: fixed; left: 20px; top: 50%; transform: translateY(-50%); z-index: 80; display: flex; flex-direction: column; gap: 6px; }
+#nav a { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); font: 500 11px var(--sans); letter-spacing: .1em; }
+#nav a i { width: 9px; height: 9px; border-radius: 50%; background: rgba(43, 28, 20, .28); transition: .3s; margin: 4px; }
+#nav a span { opacity: 0; transform: translateX(-6px); transition: .3s; background: var(--ink); color: var(--paper); padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
+#nav a:hover span { opacity: 1; transform: none; }
+#nav a.on i { background: var(--orange); transform: scale(1.5); }
+#nav.dark a i { background: rgba(255, 255, 255, .4); }
+#nav.dark a.on i { background: #fff; }
+
+/* hero */
+#hero { height: 100vh; min-height: 620px; background: var(--choc); display: grid; place-items: center; overflow: hidden; padding: 0; }
+#hero .logo { width: min(190px, 40vw); color: var(--cream); position: relative; z-index: 2; margin-top: -10vh; }
+#hero .logo svg { width: 100%; display: block; }
+#hero .logo .w { font: 300 28px var(--sans); letter-spacing: .62em; text-align: center; margin: 14px 0 0 .62em; }
+#hero .scene { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; }
+
+/* chapter openers */
+.chap { height: 66vh; min-height: 460px; max-height: 600px; padding: 0; color: #f8efe2; overflow: hidden; display: flex; align-items: center; }
+.chap .bgn { position: absolute; left: -1vw; top: -3vh; font: 400 clamp(220px, 26vw, 400px)/.8 var(--serif); color: rgba(255, 255, 255, .1); pointer-events: none; letter-spacing: -.04em; }
+.chap .wrap { z-index: 2; margin-top: -4vh; }
+.chap .k { font: 500 11.5px var(--sans); letter-spacing: .26em; text-transform: uppercase; opacity: .8; margin-bottom: 16px; }
+.chap h2 { font-size: clamp(38px, 4vw, 58px); max-width: 640px; }
+.chap p.l { font-size: 16px; max-width: 480px; margin-top: 18px; opacity: .9; }
+.chap .lm, .chap .lmrow img { mix-blend-mode: luminosity; opacity: .5; }
+.chap .lmrow { position: absolute; right: 3vw; bottom: 0; width: 790px; height: 320px; transform: scale(.78); transform-origin: right bottom; z-index: 1; }
+.chap .lmrow img { position: absolute; bottom: 0; }
+.chap .lm { position: absolute; bottom: 0; right: 4vw; z-index: 1; }
+.chap .ground { position: absolute; left: 0; right: 0; bottom: 0; height: 26px; background: rgba(0, 0, 0, .14); z-index: 1; }
+.chap .spr { position: absolute; width: 70px; height: 70px; color: rgba(255, 245, 225, .35); z-index: 1; }
+.chap .glyph { position: absolute; z-index: 0; background: rgba(255, 245, 225, .1); -webkit-mask: url(i/l39.webp) center / contain no-repeat; mask: url(i/l39.webp) center / contain no-repeat; }
+.c1 { background: var(--teal); } .c2 { background: var(--orange); } .c3 { background: var(--navy); } .c4 { background: var(--choc); } .c5 { background: #a87a2e; }
+
+/* 01 market */
+.bigstat { font: 400 clamp(60px, 7vw, 100px)/.9 var(--serif); }
+.bigstat small { font-size: .36em; margin-left: 6px; }
+.chart svg { width: 100%; height: auto; overflow: visible; display: block; }
+.chart text { font: 400 11.5px var(--sans); fill: var(--ink2); }
+.panel { background: var(--card); border-radius: 20px; padding: 24px 26px; }
+.tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--paper); font-size: 12px; padding: 6px 10px; border-radius: 8px; white-space: nowrap; opacity: 0; transition: opacity .2s; transform: translate(-50%, -120%); z-index: 5; }
+.pc { display: grid; gap: 12px; }
+.pc .r { display: grid; grid-template-columns: 130px 1fr 70px; align-items: center; gap: 12px; font-size: 14px; cursor: default; border-radius: 10px; padding: 4px 6px; transition: background .25s; }
+.pc .r:hover { background: var(--tint); }
+.pc .t { height: 24px; position: relative; }
+.pc .t i { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: 0 12px 12px 0; background: #d9c3a0; transition: width 1.4s cubic-bezier(.22, 1, .36, 1); }
+.pc .r.me .t i { background: var(--orange); min-width: 6px; }
+.pc .r b { font: 400 19px var(--serif); text-align: right; }
+.in .pc .t i { width: var(--w); }
+.pcnote { margin-top: 14px; font: italic 400 19px/1.35 var(--serif); min-height: 52px; }
+.donut { display: grid; grid-template-columns: 1.25fr 1fr; gap: 50px; align-items: center; }
+.donut svg path { cursor: pointer; transition: transform .35s, opacity .35s; }
+.donut svg path.dim { opacity: .35; }
+.dleg { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 18px; }
+.dleg button { all: unset; cursor: pointer; padding: 10px; border-radius: 12px; text-align: center; transition: background .25s; }
+.dleg button:hover, .dleg button.on { background: var(--card); }
+.dleg i { display: block; width: 10px; height: 10px; border-radius: 50%; margin: 0 auto 6px; }
+.dleg b { display: block; font: 400 22px var(--serif); }
+.dleg span { font-size: 11.5px; color: var(--ink2); line-height: 1.25; display: block; }
+.donut svg .lab { cursor: pointer; }
+.donut svg .lab text { font: 400 13px var(--sans); fill: var(--ink2); }
+.donut svg .lab .pv { font: 400 22px var(--serif); fill: var(--ink); }
+.donut svg .lab.on text { fill: var(--orange); }
+.kb h3 { font-size: 30px; }
+.kb .ar { display: inline-block; font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; background: var(--tint); padding: 4px 10px; border-radius: 999px; margin: 8px 0 14px; }
+.kb dl { margin: 0; display: grid; gap: 10px; }
+.kb dt { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--mute); }
+.kb dd { margin: 0; font-size: 14.5px; }
+.kb .val { font: italic 400 19px/1.35 var(--serif); margin-top: 6px; }
+.splits { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 30px; }
+.learn { margin-top: 18px; font-size: 14px; color: var(--ink2); display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.learn span { font-size: 10.5px; letter-spacing: .18em; text-transform: uppercase; color: var(--orange); }
+.learn b { font: 400 19px var(--serif); color: var(--ink); }
+.learn em { font-style: normal; }
+.split { cursor: pointer; padding: 10px 12px; border-radius: 14px; transition: background .25s; }
+.split:hover, .split.on { background: var(--card); }
+.split .lab { display: flex; justify-content: space-between; font-size: 13px; color: var(--ink2); margin-bottom: 6px; }
+.split .lab b { color: var(--ink); font-weight: 500; }
+.split .bar { height: 34px; border-radius: 10px; overflow: hidden; display: flex; background: var(--tint); }
+.split .bar i { width: 0; transition: width 1.3s cubic-bezier(.22, 1, .36, 1); display: flex; align-items: center; padding-left: 12px; color: #fff; font: 400 18px var(--serif); font-style: normal; white-space: nowrap; }
+.in .split .bar i { width: var(--w); }
+.split .bar span { flex: 1; display: flex; align-items: center; justify-content: flex-end; padding-right: 12px; font-size: 12px; color: var(--ink2); }
+.flips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.flip { perspective: 1200px; height: 200px; cursor: pointer; }
+.flip .fi { position: relative; width: 100%; height: 100%; transition: transform .8s cubic-bezier(.22, 1, .36, 1); transform-style: preserve-3d; }
+.flip:hover .fi, .flip.open .fi { transform: rotateY(180deg); }
+.flip .fa, .flip .fb { position: absolute; inset: 0; backface-visibility: hidden; border-radius: 18px; padding: 22px 24px; display: flex; flex-direction: column; gap: 8px; }
+.flip .fb { transform: rotateY(180deg); background: var(--card); color: var(--ink); }
+.flip .fa .n { font: 400 46px/1 var(--serif); }
+.flip .fa p { font-size: 13.5px; opacity: .92; }
+.flip .fa .s { margin-top: auto; font-size: 11px; opacity: .7; }
+.flip .fb small { font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--orange); }
+.flip .fb p { font: 400 18px/1.35 var(--serif); }
+.arche { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+.arche .flip { height: 230px; }
+.arche .fa { background: var(--card); color: var(--ink); }
+.arche .fa b { font: 400 21px var(--serif); }
+.arche .tg { display: flex; flex-wrap: wrap; gap: 4px; }
+.arche .tg span { font-size: 10.5px; background: var(--tint); padding: 2px 8px; border-radius: 999px; }
+.arche .w { font-size: 12.5px; font-weight: 500; color: var(--orange); }
+.arche .fa p { font-size: 12.5px; color: var(--ink2); }
+.gapline { margin-top: 14px; background: var(--ink); color: var(--paper); border-radius: 18px; padding: 20px 26px; font-size: 14px; display: grid; grid-template-columns: 50px 140px 1fr; gap: 18px; align-items: center; }
+.gapline b { font: italic 400 26px/1.1 var(--serif); color: var(--sand); }
+
+/* 02 people */
+.ibs4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.ibs3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.ibs2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.ib .bn { font: 400 34px/1 var(--serif); display: block; margin-bottom: 2px; }
+.sv { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.q { background: var(--card); border-radius: 18px; padding: 18px 20px; display: flex; flex-direction: column; }
+.q .qq { font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--mute); }
+.q h4 { font-size: 18px; margin: 4px 0 12px; }
+.hb { display: grid; gap: 6px; }
+.hb .r { display: grid; grid-template-columns: var(--lw, 150px) 1fr 38px; gap: 10px; align-items: center; font-size: 12.5px; color: var(--ink2); padding: 2px 4px; border-radius: 6px; transition: background .2s; }
+.hb .r:hover { background: var(--tint); color: var(--ink); }
+.hb .t { height: 14px; position: relative; background: #efe4d1; border-radius: 7px; }
+.hb .t i { position: absolute; inset: 0 auto 0 0; width: 0; background: #d9b48c; border-radius: 7px; transition: width 1s cubic-bezier(.22, 1, .36, 1); }
+.hb .r.top .t i { background: var(--orange); }
+.hb .r b { font: 400 16px var(--serif); text-align: right; color: var(--ink); }
+.in .hb .t i { width: var(--w); }
+.waffle { display: grid; grid-template-columns: 1fr 140px; gap: 16px; align-items: center; }
+.waffle .g { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; }
+.waffle .g i { aspect-ratio: 1; border-radius: 3px; background: #e9dcc5; transition: background .3s, opacity .3s, transform .3s; }
+.waffle .g.f i:not(.hl) { opacity: .2; }
+.waffle .g i.hl { transform: scale(1.08); }
+.waffle .lg { display: grid; gap: 4px; }
+.waffle .lg button { all: unset; cursor: pointer; display: grid; grid-template-columns: 12px 1fr auto; gap: 8px; align-items: center; font-size: 12px; padding: 3px 6px; border-radius: 6px; }
+.waffle .lg button:hover { background: var(--tint); }
+.waffle .lg i { width: 12px; height: 12px; border-radius: 3px; }
+.waffle .lg b { font: 400 15px var(--serif); }
+.ringw { display: grid; grid-template-columns: 120px 1fr; gap: 16px; align-items: center; }
+.ringw circle { transition: stroke-dashoffset 1.2s cubic-bezier(.22, 1, .36, 1); }
+.cols5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; height: 150px; align-items: end; flex: 1; }
+.cols5 .c { height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 5px; cursor: default; }
+.cols5 .c b { font: 400 16px var(--serif); }
+.cols5 .c i { width: 100%; height: 0; border-radius: 8px 8px 3px 3px; background: #d9b48c; transition: height 1.1s cubic-bezier(.22, 1, .36, 1), background .25s; }
+.cols5 .c.hi i { background: var(--choc); }
+.cols5 .c:hover i { background: var(--orange); }
+.in .cols5 .c i { height: calc(var(--h) * 2.4); }
+.cols5 .c span { font-size: 11px; color: var(--ink2); text-align: center; }
+.voices { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+.voice { border-radius: 16px; padding: 18px 18px 16px; color: #fbf1df; display: flex; flex-direction: column; min-height: 210px; transition: transform .35s cubic-bezier(.22, 1, .36, 1); cursor: default; }
+.voice:hover { transform: translateY(-6px) rotate(-1deg); }
+.voice p { font: 400 16.5px/1.3 var(--serif); }
+.voice small { margin-top: auto; padding-top: 12px; font-size: 11.5px; opacity: .85; }
+.voice svg { width: 20px; height: 16px; margin-bottom: 8px; }
+.ins { display: grid; gap: 10px; }
+.ins .r { display: grid; grid-template-columns: 50px 1fr 30px 1fr; gap: 20px; align-items: center; background: var(--card); border-radius: 18px; padding: 16px 22px; transition: background .3s; }
+.ins .r .h { font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--mute); margin-bottom: 3px; }
+.ins .r p { font-size: 14px; }
+.ins .r .so p { font: 400 18px/1.3 var(--serif); }
+.ins .r .ar { color: var(--orange); font-size: 22px; text-align: center; transition: transform .3s; }
+.ins .r:hover { background: #fff; }
+.ins .r:hover .ar { transform: translateX(6px); }
+.pers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.pers .flip { height: 360px; }
+.pers .av { width: 128px; height: 128px; display: block; }
+.pers .fa { color: #fff; }
+.pers .fa h3 { font-size: 26px; margin-top: 8px; }
+.pers .fa small { font-size: 12.5px; opacity: .85; }
+.pers .fa .pq { font: italic 400 19px/1.35 var(--serif); margin-top: auto; }
+.pers .fb { gap: 10px; }
+.pers .fb div { font-size: 13.5px; color: var(--ink2); }
+.pers .fb b { display: block; font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink); font-weight: 500; }
+.pers .buy { display: inline-block; background: var(--tint); color: var(--ink); border-radius: 999px; padding: 5px 12px; font-size: 12.5px; margin-top: auto; align-self: flex-start; }
+.vgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px 22px; }
+.vh { background: var(--ink); color: var(--paper); border-radius: 10px; padding: 10px; text-align: center; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; margin-bottom: 4px; }
+.vc { background: var(--card); border-radius: 8px; padding: 6px 10px; font-size: 12.5px; text-align: center; min-height: 34px; display: grid; place-items: center; position: relative; transition: opacity .3s, background .3s; }
+.vc:not(.last)::after { content: "→"; position: absolute; right: -16px; color: var(--mute); font-size: 12px; }
+.vc.empty { background: transparent; } .vc.empty::after { display: none; }
+.vc.sel { background: #f3b47a; }
+.vgrid.only .vc:not(.sel) { opacity: .18; }
+.vgrid .vc.hl { outline: 2px solid var(--ink); }
+
+/* 03 */
+.idea { display: grid; grid-template-columns: 1fr 1.3fr; gap: 50px; align-items: stretch; }
+.idea .l { display: flex; flex-direction: column; justify-content: space-between; gap: 14px; }
+.word { font: 400 clamp(36px, 3.6vw, 52px)/1 var(--serif); white-space: nowrap; }
+.word em { color: var(--orange); }
+.idea .ib { padding: 14px 18px; grid-template-columns: 44px 1fr; }
+.idea .ib .tile { width: 44px; height: 44px; } .idea .ib .tile svg { width: 42px; height: 42px; }
+.tagline { font: italic 400 24px/1.2 var(--serif); color: var(--orange); }
+.idea > .rv:last-child { display: flex; flex-direction: column; }
+.mood { border-radius: 20px; overflow: hidden; position: relative; cursor: zoom-in; flex: 1; min-height: 0; }
+.mood img { width: 100%; height: 100%; object-fit: cover; }
+.mood .lens { position: absolute; width: 220px; height: 220px; border-radius: 50%; pointer-events: none; opacity: 0; transition: opacity .2s; box-shadow: 0 10px 30px rgba(0, 0, 0, .35); background-repeat: no-repeat; border: 3px solid #fff; }
+.mood:hover .lens { opacity: 1; }
+.pf { display: grid; grid-template-columns: 1fr 1.2fr; gap: 50px; align-items: stretch; }
+.pf .info { display: flex; flex-direction: column; gap: 18px; }
+.pf .info h3 { font-size: 40px; }
+.pf .info p.d { font-size: 15px; color: var(--ink2); }
+.spec { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.spec div { background: var(--card); border-radius: 12px; padding: 10px 12px; }
+.spec small { display: block; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--mute); }
+.spec b { font-weight: 500; font-size: 14px; }
+.pf .im { display: grid; place-items: center; min-height: 460px; position: relative; }
+.pf .im img { max-width: 100%; max-height: 460px; object-fit: contain; filter: drop-shadow(0 18px 26px rgba(43,28,20,.18)); animation: pop .7s cubic-bezier(.22, 1, .36, 1); }
+.pf .im img.cover { max-width: 100%; max-height: 480px; border-radius: 18px; filter: none; box-shadow: 0 24px 40px -22px rgba(43,28,20,.5); }
+@keyframes pop { from { opacity: 0; transform: scale(.94); } }
+.cityhow { position: absolute; right: 22px; top: 18px; background: rgba(255,255,255,.85); }
+.citybox { position: relative; height: 330px; border-radius: 26px; margin: 120px 0 80px; transition: background .5s; }
+.citybox .map { position: absolute; left: 50px; top: -90px; width: 455px; z-index: 2; }
+.map svg { width: 100%; height: auto; overflow: visible; }
+.map .land { fill: #efe3cc; stroke: #c9b38f; stroke-width: 1; filter: drop-shadow(0 10px 18px rgba(43, 28, 20, .2)); }
+
+.pin { cursor: pointer; }
+.pin .mk { transition: transform .4s cubic-bezier(.22, 1.4, .36, 1); }
+.pin:hover .mk, .pin.on .mk { transform: scale(1.4); }
+.pin image { filter: drop-shadow(0 4px 5px rgba(20, 15, 10, .4)); }
+.pin text { font: 500 11px var(--sans); letter-spacing: .16em; text-transform: uppercase; fill: var(--ink); }
+
+.pin .halo { fill: none; stroke: var(--orange); stroke-width: 1.5; opacity: 0; }
+.pin.on .halo { animation: halo 1.8s infinite; }
+@keyframes halo { 0% { r: 6; opacity: .9; } 100% { r: 30; opacity: 0; } }
+.flav { position: absolute; left: 48%; right: 50px; top: 50%; transform: translateY(-50%); color: #fff; }
+.citybox.lightbg .flav { color: var(--ink); }
+.flav .c { font-size: 11px; letter-spacing: .2em; text-transform: uppercase; opacity: .8; }
+.flav h3 { font: italic 400 50px/1.05 var(--serif); margin: 8px 0 6px; }
+.flav .m { font: italic 400 20px var(--serif); opacity: .9; }
+.flav .d { font-size: 15px; margin-top: 14px; opacity: .92; }
+.flav .f { margin-top: 18px; background: rgba(255, 255, 255, .14); border-radius: 14px; padding: 12px 14px; font-size: 13.5px; display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: center; }
+.flav .f .tile { width: 40px; height: 40px; } .flav .f .tile svg { width: 36px; height: 36px; }
+.citybox.lightbg .flav .f { background: rgba(107, 92, 51, .12); }
+.flav.swap > * { animation: sw .6s ease both; }
+@keyframes sw { from { opacity: 0; transform: translateY(10px); } }
+
+/* 04 */
+.lg-stage { display: grid; grid-template-columns: 1fr 400px; gap: 60px; align-items: center; }
+.bw { display: grid; grid-template-columns: 1fr 1fr; border-radius: 22px; overflow: hidden; height: 300px; }
+.bw div { display: grid; place-items: center; transition: background .4s, color .4s; cursor: pointer; }
+.bw svg { width: 46%; }
+.bw div:hover { background: var(--orange) !important; color: #fff !important; }
+.cways { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin-top: 30px; }
+.cways div { border-radius: 16px; height: 150px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; transition: transform .35s; }
+.cways div:hover { transform: translateY(-6px); }
+.cways svg { width: 46px; transition: transform .5s cubic-bezier(.22, 1.5, .36, 1); }
+.cways div:hover svg { transform: rotate(-90deg); }
+.colors { display: grid; grid-template-columns: repeat(4, 1fr) 8px repeat(2, 1fr); gap: 10px; }
+.colors .gap { width: 8px; }
+.colors .sw { border-radius: 16px; padding: 16px; height: 190px; display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; cursor: pointer; transition: transform .3s; }
+.colors .sw:hover { transform: translateY(-6px); }
+.colors .sw b { font: 400 19px/1.15 var(--serif); display: block; min-height: 44px; }
+.colors .sw .hx { font-size: 12.5px; letter-spacing: .06em; }
+.colors .sw .us { font-size: 12px; opacity: .8; min-height: 18px; }
+.colors .sw.edge { box-shadow: inset 0 0 0 1px rgba(43, 28, 20, .16); }
+.type { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+.type .ib { grid-template-columns: 50px 1fr 1fr; align-items: center; }
+.type img { border-radius: 10px; width: 100%; height: 110px; object-fit: cover; }
+.icons { background: var(--brown); border-radius: 26px; padding: 44px 40px; position: relative; overflow: hidden; }
+.icons::before { content: ""; position: absolute; inset: 0; opacity: .55; mix-blend-mode: multiply; pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035' numOctaves='4'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .1 0 0 0 0 .05 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.icons .ig { display: grid; grid-template-columns: repeat(9, 1fr); gap: 34px 16px; position: relative; }
+.icons figure { margin: 0; text-align: center; color: #ecdfc4; }
+.icons figure svg { width: 70px; height: 70px; transition: transform .5s cubic-bezier(.22, 1.6, .36, 1); }
+.icons figure:hover svg { transform: rotate(-10deg) scale(1.18); }
+.icons figcaption { font-size: 12.5px; margin-top: 8px; color: #e8dcc2; }
+.icons figcaption span { display: block; font-size: 11px; opacity: .6; }
+.pk { display: grid; grid-template-columns: minmax(0, 760px) 1fr; gap: 30px; align-items: stretch; }
+.die { position: relative; align-self: start; }
+.die img { width: 100%; filter: drop-shadow(0 16px 24px rgba(43, 28, 20, .16)); }
+.hs { position: absolute; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; background: var(--ink); color: var(--paper); font: 500 11px/26px var(--sans); text-align: center; cursor: pointer; transition: transform .3s, background .3s; box-shadow: 0 0 0 5px rgba(255, 255, 255, .45); }
+.hs:hover, .hs.on { transform: scale(1.25); background: var(--orange); }
+.legend { display: flex; flex-direction: column; gap: 2px; }
+.legend button { all: unset; cursor: pointer; display: grid; grid-template-columns: 22px 1fr; gap: 10px; align-items: center; padding: 6px 10px; border-radius: 10px; transition: background .25s; font: 400 15px var(--serif); }
+.legend button i { width: 22px; height: 22px; border-radius: 50%; background: var(--tint); font: 500 10.5px/22px var(--sans); font-style: normal; text-align: center; }
+.legend button:hover, .legend button.on { background: var(--card); }
+.legend button.on i { background: var(--orange); color: #fff; }
+.legend .detail { margin-top: auto; background: var(--brown); color: #f1e4cb; border-radius: 16px; padding: 16px 18px; font-size: 13.5px; min-height: 110px; position: relative; overflow: hidden; }
+.legend .detail b { display: block; font: 400 18px var(--serif); color: #fff; margin-bottom: 4px; }
+.inside { display: grid; grid-template-columns: 1.4fr 1fr; gap: 50px; align-items: center; }
+.m3 { display: grid; grid-template-columns: 1fr 1fr; gap: 50px; align-items: stretch; }
+.m3 > .rv:last-child { display: flex; }
+.bar3d { flex: 1; min-height: 540px; height: 100%; display: grid; place-items: center; perspective: 1400px; cursor: grab; user-select: none; touch-action: none; position: relative; }
+.bar3d .b { width: 210px; height: 396px; position: relative; transform-style: preserve-3d; }
+.bar3d .f { position: absolute; inset: 0; background-size: cover; backface-visibility: hidden; border-radius: 3px; }
+.bar3d .f.fr { transform: translateZ(9px); } .bar3d .f.bk { transform: rotateY(180deg) translateZ(9px); }
+.bar3d .f.l, .bar3d .f.r { width: 18px; left: calc(50% - 9px); }
+.bar3d .f.l { transform: rotateY(-90deg) translateZ(105px); } .bar3d .f.r { transform: rotateY(90deg) translateZ(105px); }
+.bar3d .f.t, .bar3d .f.bo { height: 18px; top: calc(50% - 9px); }
+.bar3d .f.t { transform: rotateX(90deg) translateZ(198px); } .bar3d .f.bo { transform: rotateX(-90deg) translateZ(198px); }
+.bar3d .shadow { position: absolute; width: 220px; height: 28px; border-radius: 50%; background: radial-gradient(rgba(43, 28, 20, .3), transparent 70%); top: calc(50% + 232px); left: 50%; transform: translateX(-50%); }
+.cars { display: grid; gap: 16px; margin: 0 calc(50% - 50vw); }
+.car { overflow: hidden; -webkit-mask: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+.trk { display: flex; gap: 16px; width: max-content; animation: slide 70s linear infinite; }
+.c2r .trk { animation-duration: 60s; animation-direction: reverse; }
+.car:hover .trk { animation-play-state: paused; }
+@keyframes slide { to { transform: translateX(calc(-50% - 8px)); } }
+.car figure { margin: 0; position: relative; border-radius: 16px; overflow: hidden; cursor: zoom-in; flex: none; transition: transform .5s cubic-bezier(.22, 1, .36, 1); }
+.car figure:hover { transform: scale(1.03); }
+.c1r img { height: 260px; width: auto; display: block; }
+.c2r img { height: 320px; width: auto; display: block; }
+.car figcaption { position: absolute; left: 12px; bottom: 10px; background: rgba(245, 237, 224, .92); padding: 4px 12px; border-radius: 999px; font-size: 12px; opacity: 0; transition: opacity .3s; }
+.car figure:hover figcaption { opacity: 1; }
+.gal { columns: 4; column-gap: 18px; padding-top: 6px; }
+.gal figcaption { position: absolute; left: 12px; bottom: 10px; background: rgba(245, 237, 224, .92); padding: 4px 12px; border-radius: 999px; font-size: 12px; }
+.gal .tape { position: absolute; width: 90px; height: 24px; background: rgba(251, 231, 181, .75); top: -6px; left: 50%; transform: translateX(-50%) rotate(-4deg); z-index: 6; }
+#lb { position: fixed; inset: 0; background: rgba(20, 12, 8, .86); z-index: 200; display: none; place-items: center; cursor: zoom-out; }
+#lb.open { display: grid; }
+#lb img { max-width: 90vw; max-height: 88vh; border-radius: 12px; }
+
+/* 05 */
+.tp { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; }
+.tp .hd { height: 120px; }
+.tp .hd p { font-size: 14.5px; color: var(--ink2); }
+.tp .box { height: 400px; }
+.tgt { display: grid; grid-template-columns: 1fr 200px; gap: 16px; align-items: center; }
+.tgt svg { width: 100%; max-height: 400px; }
+.tgt svg circle { cursor: pointer; transition: opacity .3s, transform .3s; transform-origin: 200px 200px; }
+.tgt svg.f circle.r:not(.on) { opacity: .3; }
+.tgt svg text { font: 500 10px var(--sans); letter-spacing: .14em; fill: #fff; pointer-events: none; }
+.tgl { display: grid; gap: 8px; }
+.tgl div { padding: 10px 12px; border-radius: 12px; cursor: default; transition: background .25s; font-size: 12.5px; color: var(--ink2); }
+.tgl div.on { background: var(--card); }
+.tgl b { display: block; font: 400 18px var(--serif); color: var(--ink); }
+.tgl small { font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--orange); }
+.pyr { height: 100%; display: grid; grid-template-rows: 1fr 1fr 1fr; gap: 8px; justify-items: center; }
+.pyr div { border-radius: 14px; text-align: center; font-size: 13.5px; color: #fff; display: flex; flex-direction: column; justify-content: center; transition: transform .3s, filter .3s; cursor: default; }
+.pyr div:hover { transform: scale(1.03); filter: brightness(1.1); }
+.pyr b { font: 400 20px var(--serif); }
+.pyr small { font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; margin-top: 4px; opacity: .8; }
+.pmap { position: relative; height: 100%; padding: 0 0 26px 26px; }
+.plot { position: relative; height: 100%; border-left: 1.5px solid var(--ink); border-bottom: 1.5px solid var(--ink); }
+.ax-y { position: absolute; left: 0; top: 50%; transform: rotate(-90deg) translateX(50%); transform-origin: left top; font-size: 10.5px; letter-spacing: .2em; }
+.ax-x { position: absolute; bottom: 0; left: 26px; right: 0; text-align: center; font-size: 10.5px; letter-spacing: .2em; }
+.zone { position: absolute; left: 57%; width: 18%; bottom: 31%; height: 17%; border: 1.5px dashed var(--orange); border-radius: 12px; background: rgba(217, 104, 0, .07); }
+.zone span { position: absolute; top: -18px; left: 0; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--orange); white-space: nowrap; }
+.pt { position: absolute; transform: translate(-50%, 50%); display: flex; align-items: center; gap: 8px; }
+.pt i { width: 10px; height: 10px; border-radius: 50%; background: var(--ink); flex: none; }
+.pt img { height: 26px; background: #fff; padding: 3px 6px; border-radius: 6px; }
+.pt.loca i { background: var(--orange); box-shadow: 0 0 0 6px rgba(217, 104, 0, .2); }
+.pt .tt { position: absolute; bottom: 32px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--paper); font-size: 11.5px; padding: 5px 9px; border-radius: 8px; white-space: nowrap; opacity: 0; transition: .25s; pointer-events: none; }
+.pt:hover .tt { opacity: 1; }
+.earn { display: grid; grid-template-columns: 1.2fr 1fr; gap: 14px; }
+.wf { display: grid; gap: 5px; }
+.wf .r { display: grid; grid-template-columns: 110px 1fr 56px; gap: 10px; align-items: center; font-size: 12.5px; color: var(--ink2); padding: 2px 4px; border-radius: 6px; cursor: default; transition: background .2s; }
+.wf .r:hover { background: var(--tint); color: var(--ink); }
+.wf .t { height: 18px; position: relative; }
+.wf .t i { position: absolute; top: 0; bottom: 0; left: var(--l); width: 0; border-radius: 4px; transition: width 1s cubic-bezier(.22, 1, .36, 1) var(--dl); }
+.in .wf .t i { width: var(--w); }
+.wf .r b { font: 400 16px var(--serif); text-align: right; color: var(--ink); }
+.wfnote { margin-top: 10px; font-size: 12.5px; color: var(--ink2); min-height: 36px; }
+.tiers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.tier { border-radius: 18px; padding: 22px; color: #fff; position: relative; overflow: hidden; }
+.tier .p { font: 400 44px/1 var(--serif); }
+.tier small { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; opacity: .85; }
+.tier h4 { margin: 10px 0 4px; }
+.tier p { font-size: 13px; opacity: .9; }
+.tier .meter { display: grid; grid-template-columns: 56px 1fr; gap: 6px 8px; font-size: 11.5px; margin-top: 14px; align-items: center; }
+.tier .meter i { height: 6px; border-radius: 3px; background: rgba(255, 255, 255, .25); position: relative; overflow: hidden; }
+.tier .meter i::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 0; background: #fff; border-radius: 3px; transition: width 1.2s cubic-bezier(.22, 1, .36, 1); }
+.in .tier .meter i::after { width: var(--w); }
+.mix4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.mix4 .flip { height: 250px; }
+.mix4 .fa { background: var(--card); color: var(--ink); }
+.mix4 .fa .tg { font: 400 40px/1 var(--serif); color: var(--orange); }
+.mix4 .fa p { color: var(--ink2); font-size: 13.5px; }
+.mix4 .fb ul { margin: 0; padding-left: 16px; font-size: 13.5px; color: var(--ink2); display: grid; gap: 4px; }
+.pillars .ib .ex { margin-top: 8px; font-size: 12px; background: var(--tint); border-radius: 10px; padding: 6px 10px; color: var(--ink); }
+.social { display: grid; grid-template-columns: 290px 1fr; gap: 24px; align-items: stretch; height: 560px; }
+.phone { border-radius: 40px; background: #1a1411; padding: 10px; height: 560px; }
+.screen { background: #fff; border-radius: 31px; overflow: hidden; height: 100%; position: relative; color: #111; font-size: 12px; }
+.ig-top { display: flex; justify-content: space-between; padding: 16px 16px 6px; font-weight: 600; }
+.ig-prof { display: grid; grid-template-columns: 64px 1fr; gap: 14px; align-items: center; padding: 6px 16px; }
+.ig-av { width: 64px; height: 64px; border-radius: 50%; background: var(--choc); display: grid; place-items: center; }
+.ig-av svg { width: 26px; color: var(--cream); }
+.ig-stats { display: flex; justify-content: space-around; text-align: center; font-size: 11px; }
+.ig-stats b { display: block; font-size: 15px; }
+.ig-bio { padding: 6px 16px 10px; font-size: 11.5px; } .ig-bio b { display: block; }
+.ig-grid { max-height: 360px; overflow-y: auto; scrollbar-width: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; }
+.ig-grid img { aspect-ratio: 1; object-fit: cover; cursor: pointer; }
+.ig-post { position: absolute; inset: 0; background: #fff; transform: translateY(100%); transition: transform .45s cubic-bezier(.22, 1, .36, 1); display: flex; flex-direction: column; }
+.ig-post.open { transform: none; }
+.ig-post .h { padding: 14px 16px; font-weight: 600; display: flex; justify-content: space-between; }
+.ig-post .h button { all: unset; cursor: pointer; font-size: 16px; }
+.ig-post img { aspect-ratio: 1; object-fit: cover; }
+.ig-post .a { padding: 8px 16px; display: flex; gap: 12px; align-items: center; }
+.ig-post .a svg { width: 22px; cursor: pointer; }
+.ig-post .cap { padding: 0 16px; font-size: 11.5px; }
+.ads { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 12px; height: 560px; }
+.ad { border-radius: 18px; overflow: hidden; position: relative; cursor: pointer; }
+.ad img { width: 100%; height: 100%; object-fit: cover; transition: transform 1s cubic-bezier(.22, 1, .36, 1); }
+.ad:hover img { transform: scale(1.06); }
+.ad p { position: absolute; left: 0; right: 0; bottom: 0; padding: 40px 16px 14px; background: linear-gradient(transparent, rgba(20, 14, 10, .86)); color: #fff; font-size: 12.5px; }
+.ad p b { display: block; font-size: 10.5px; letter-spacing: .2em; color: var(--sand); }
+.road { position: relative; }
+.road .rsvg { width: 100%; height: auto; display: block; overflow: visible; }
+.rpin { cursor: pointer; transition: opacity .3s; }
+.rdash { animation: rd 1.6s linear infinite; } @keyframes rd { to { stroke-dashoffset: -30; } }
+.rpin text { font: 400 18px var(--serif); fill: #fff; }
+.rcols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; margin-top: 22px; }
+.rcol { transition: opacity .3s; cursor: default; }
+.rcol small { font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; font-weight: 500; }
+.rcol h3 { font-size: 26px; margin: 4px 0 12px; }
+.rl { display: grid; grid-template-columns: 34px 1fr; gap: 10px; align-items: center; padding: 6px 0; font-size: 13.5px; color: var(--ink2); }
+.rl .tile { width: 34px; height: 34px; --icd: var(--paper); } .rl .tile svg { width: 32px; height: 32px; }
+.rl b { display: block; font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; font-weight: 500; color: var(--ink); }
+.road.f .rcol:not(.hl), .road.f .rpin:not(.hl) { opacity: .3; }
+.expand { display: grid; grid-template-columns: 380px 1fr; gap: 60px; align-items: center; }
+.exmap svg { width: 100%; overflow: visible; }
+.exmap .land { fill: #e7d9bf; stroke: #cbb68f; stroke-width: .8; }
+.exmap .dot { transition: r .5s cubic-bezier(.22, 1.6, .36, 1); }
+.exmap text { font: 500 9.5px var(--sans); letter-spacing: .12em; text-transform: uppercase; fill: var(--ink); transition: opacity .4s; }
+.steps { display: grid; gap: 10px; }
+.steps .ib { cursor: pointer; }
+.steps .ib.on { background: var(--ink); color: var(--paper); }
+.steps .ib.on p { color: #d9cdb9; }
+footer { background: var(--choc); color: var(--cream); padding: 90px 0 0; text-align: center; overflow: hidden; }
+footer .logo { width: 90px; margin: 0 auto; }
+footer .t { font: italic 400 34px var(--serif); margin-top: 24px; }
+footer .s { font-size: 12px; opacity: .7; margin-top: 8px; letter-spacing: .1em; }
+footer .srcs { max-width: 900px; margin: 44px auto 0; font-size: 11.5px; opacity: .6; line-height: 1.6; text-align: left; columns: 2; column-gap: 40px; }
+footer .srcs a { color: inherit; }
+@media (max-width: 1000px) {
+  .two, .head, .idea, .lg-stage, .inside, .expand, .earn, .tp, .pf, .donut, .social, .pk, .waffle { grid-template-columns: 1fr; }
+  .flips, .pers, .ibs3, .ibs4, .mix4, .sv, .tiers { grid-template-columns: 1fr 1fr; }
+  .arche, .voices, .cways { grid-template-columns: repeat(2, 1fr); }
+  .icons .ig { grid-template-columns: repeat(3, 1fr); }
+  .citybox { height: auto; padding: 380px 24px 30px; } .citybox .flav { position: static; transform: none; }
+  #nav { display: none; }
+}
+</style>
+</head>
+<body>
+<div id="prog"></div>
+<nav id="nav"></nav>
+<div id="lb"><img alt=""></div>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <filter id="rough" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="3" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="3.2"/></filter>
+    <filter id="print"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="8" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.1 1.32" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter>
+    <symbol id="lmark" viewBox="0 0 266.8 368.0"><path fill-rule="evenodd" fill="currentColor" d="M17.8 282.8L17.8 313.0L18.5 315.8L17.8 319.8L17.8 339.2L18.8 346.2L20.8 351.0L25.0 356.5L31.0 361.0L41.2 365.5L55.2 367.8L187.8 367.8L192.0 366.8L194.2 365.2L197.5 358.8L198.5 349.2L198.8 324.8L201.2 321.5L204.0 320.8L206.8 322.5L208.8 327.8L208.8 360.0L212.5 366.0L215.0 367.2L219.2 367.8L263.8 367.8L266.5 366.8L259.0 359.8L253.5 352.0L249.5 341.8L247.5 333.0L247.5 258.2L246.0 256.2L211.5 256.0L208.5 257.8L206.2 262.2L204.8 263.0L200.5 257.8L196.0 256.0L43.5 256.0L35.5 258.5L29.5 261.8L23.5 268.2Z M64.8 298.5L68.2 293.0L73.5 290.8L149.0 291.0L150.8 293.2L150.8 329.8L148.2 332.0L72.2 331.8L67.5 329.2L64.8 324.2Z M20.0 178.5L17.8 192.8L17.8 204.0L19.5 208.5L21.0 217.2L24.5 225.5L31.2 234.2L36.8 239.2L47.0 244.8L54.8 247.8L62.5 249.8L243.0 249.8L245.5 249.2L247.2 247.8L247.5 207.5L247.0 205.0L245.5 203.2L74.5 203.0L71.2 201.8L69.0 198.5L69.5 195.0L74.5 192.8L245.5 192.5L247.5 189.8L247.5 148.2L245.2 146.0L238.5 146.0L234.8 145.0L69.5 145.0L61.5 146.0L48.5 149.5L36.8 155.5L24.8 168.0Z M245.2 49.2L236.0 31.0L229.5 24.0L218.8 15.8L202.5 7.8L191.0 4.2L166.8 0.0L149.5 1.0L133.2 4.2L120.5 8.5L109.5 14.0L96.8 23.5L89.2 32.0L81.0 47.5L78.0 58.5L76.8 66.8L76.8 79.0L77.8 86.0L81.5 97.5L77.8 99.0L70.0 98.0L67.5 95.5L67.5 23.8L66.2 18.5L64.0 14.0L59.8 9.0L54.8 5.2L49.2 3.0L38.8 1.0L22.5 1.0L18.8 2.0L2.5 2.0L0.0 2.8L8.8 10.5L13.2 16.0L16.5 22.5L17.8 28.8L17.8 45.0L18.8 48.8L17.8 56.8L18.8 64.8L18.8 101.0L18.0 105.0L19.0 116.2L24.2 125.8L29.8 131.2L41.0 136.8L48.5 138.8L138.8 138.8L142.5 139.8L176.0 139.8L186.8 138.8L193.8 139.8L197.5 138.8L202.2 138.8L208.8 136.5L219.5 130.2L230.8 119.0L238.5 107.0L244.2 94.0L244.8 88.5L247.5 80.0L247.5 74.8L248.5 71.0L247.5 58.8Z M137.0 53.2L140.0 50.5L146.5 48.8L184.8 48.8L191.0 51.0L194.0 55.2L195.2 60.8L194.8 81.2L193.5 85.5L189.8 89.2L184.8 91.0L169.5 91.0L165.8 90.0L160.0 90.8L150.5 90.0L146.5 90.8L139.5 88.8L137.2 86.5L135.5 82.0L135.5 57.8Z"/></symbol>
+  </defs>
+</svg>
+
+<section id="hero" data-ch="0">
+  <div class="logo"><svg viewBox="0 0 266.8 368.0"><use href="#lmark"/></svg><div class="w">LOCA</div></div>
+  <svg class="scene" viewBox="0 0 1440 300" preserveAspectRatio="xMidYMax slice" id="heroScene"></svg>
+</section>
+
+<!-- ============ 01 ============ -->
+<section class="chap c1" id="c1" data-ch="1">
+  <div class="bgn">01</div>
+  <div class="wrap rv"><div class="k">Chapter one · secondary research</div><h2>A big market that still eats very little</h2>
+    <p class="l">What India spends on chocolate, who sells it, how it's bought, and where it's heading next.</p></div>
+  <img class="lm" src="i/l08.webp" alt="" style="width:min(680px,52vw)">
+</section>
+
+<section id="size" data-ch="1" style="padding-bottom:24px">
+  <div class="wrap two">
+    <div class="rv"><div class="eyebrow">Market size</div>
+      <div class="bigstat">US$ <span class="count" data-to="2.9" data-dec="1">0</span><small>bn</small></div>
+      <p class="lead" style="margin-top:16px;max-width:460px">India's chocolate market was worth about ₹25,245 crore in 2024. Growing 7.3% a year, it nearly doubles to about US$5.5 billion by 2033.</p>
+      <p class="src">IMARC estimate via IBEF. Other firms size the market at US$1.2–2.9 billion depending on scope, and all forecast 5–8% growth a year.</p></div>
+    <div class="rv panel chart" style="--d:.1s;position:relative"><div class="row-how"><span class="how">Hover the line to read each year</span></div><svg id="growth" viewBox="0 0 520 280"></svg><div class="tip" id="gtip"></div></div>
+  </div>
+</section>
+
+<section id="capita" data-ch="1" style="padding-top:24px">
+  <div class="wrap two">
+    <div class="rv"><div class="eyebrow">Per-person consumption</div><h2>About 170 grams a year</h2>
+      <p class="lead" style="margin-top:16px;max-width:460px">The average Indian eats roughly 170 g of chocolate a year, while a Swiss eats around 70 times more. Growth will come from more people eating chocolate more often.</p>
+      <p class="src">Statista (Switzerland, Germany, 2022); Mondelez India via Inkl (India ~170 g, UK ~10 kg).</p></div>
+    <div class="rv panel" style="--d:.1s"><div class="row-how"><span class="how">Hover a country to compare it with India</span></div>
+      <div class="pc" id="pc"></div>
+      <p class="pcnote" id="pcnote">That's roughly one LOCA collector bar per person, per year.</p></div>
+  </div>
+</section>
+
+<section id="share" data-ch="1">
+  <div class="wrap">
+    <div class="head rv"><div><div class="eyebrow">Who owns it</div><h2>One company sells nearly two of every three bars</h2></div>
+      <p class="lead">Four multinationals control about 80% of retail chocolate. Homegrown brands hold single digits.</p></div>
+    <div class="donut">
+      <div class="rv chart"><svg id="donut" viewBox="-170 -170 340 340" style="max-width:380px;margin:0 auto"></svg><div class="dleg" id="dleg"></div></div>
+      <div class="rv" style="--d:.1s"><div class="row-how"><span class="how">Hover a slice or label to see the player</span></div><div class="panel kb" id="kb"></div>
+        <p class="src">Euromonitor via IndBiz (Mondelez 64%); IBEF (top four ≈80%, Amul 3%, Campco 2%). Years differ and figures are rounded.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="shape" data-ch="1">
+  <div class="wrap">
+    <div class="head rv"><div><div class="eyebrow">What the market is made of</div><h2>Milky, mass-priced, bought on the go</h2></div>
+      <p class="lead">Most chocolate sold in India is sweet milk chocolate at mass prices, picked up from the corner shop.</p></div>
+    <div class="row-how rv"><span class="how">Hover a bar to see what it means for LOCA</span></div>
+    <div class="splits rv" id="splits"></div>
+    <p class="learn rv"><span>Learning</span><b id="sph"></b> <em id="spp"></em></p>
+    <p class="src rv">Mordor Intelligence, India Chocolate Market, shares of 2025 value.</p>
+  </div>
+</section>
+
+<section id="shifts" data-ch="1">
+  <div class="wrap">
+    <div class="head rv"><div><div class="eyebrow">What is changing</div><h2>Six shifts LOCA can ride</h2></div>
+      <p class="lead">Under the mass habit, the market is moving toward premium, gifting and late-night, one-tap buying.</p></div>
+    <div class="row-how rv"><span class="how">Hover or tap a card to flip it</span></div>
+    <div class="flips" id="flips"></div>
+  </div>
+</section>
+
+<section id="players" data-ch="1">
+  <div class="wrap">
+    <div class="head rv"><div><div class="eyebrow">Challengers &amp; brand archetypes</div><h2>Everyone sells indulgence. No one sells a place.</h2></div>
+      <p class="lead">Each challenger owns one feeling. Flip a card to see what LOCA takes from it.</p></div>
+    <div class="row-how rv"><span class="how">Hover a brand to flip it</span></div>
+    <div class="arche" id="arche"></div>
+    <div class="gapline rv"><div class="tile"><svg viewBox="0 0 100 100"><use href="#ic-pin"/></svg></div><b>The gap</b><span>Luxury brands own gifting and mass brands own habit. No brand speaks for local identity, so LOCA enters playful like a Jester, rooted like a local and collectible like a gift.</span></div>
+  </div>
+</section>
+
+<!-- ============ 02 ============ -->
+<section class="chap c2" id="c2" data-ch="2">
+  <div class="bgn">02</div>
+  <div class="wrap rv"><div class="k">Chapter two · primary research</div><h2>What people told us about chocolate</h2>
+    <p class="l">A survey across the four launch cities and a set of long conversations about how chocolate fits into Indian lives.</p></div>
+  <img class="lm" src="i/l06.webp" alt="" style="height:90%">
+</section>
+
+<section id="method" data-ch="2">
+  <div class="wrap">
+    <div class="head rv"><div><div class="eyebrow">How we listened</div><h2>320 voices, four cities</h2></div>
+      <div><p class="lead">An online survey of chocolate eaters aged 16–40, followed by 18 one-to-one interviews.</p><p style="margin-top:10px"><span class="sim">Simulated sample, shaped by published studies</span></p></div></div>
+    <div class="ibs4">
+      <div class="ib rv"><div class="tile"><svg viewBox="0 0 100 100"><use href="#ic-phone"/></svg></div><div><span class="bn count" data-to="320">0</span><p>survey responses, 80 per city</p></div></div>
+      <div class="ib rv" style="--d:.06s"><div class="tile"><svg viewBox="0 0 100 100"><use href="#ic-kulhad"/></svg></div><div><span class="bn count" data-to="18">0</span><p>in-depth interviews over chai, 30–40 minutes each</p></div></div>
+      <div class="ib rv" style="--d:.12s"><div class="tile"><svg viewBox="0 0 100 100"><use href="#ic-people"/></svg></div><div><span class="bn">16–40</span><p>age range, split evenly across genders</p></div></div>
+      <div class="ib rv" style="--d:.18s"><div class="tile"><svg viewBox="0 0 100 100"><use href="#ic-pin"/></svg></div><div><span class="bn count" data-to="4">0</span><p>cities: Delhi, Mumbai, Kolkata, Hyderabad</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="survey" data-ch="2">
+  <div class="wrap">
+    <div class="row-how rv" style="justify-content:space-between"><div class="btns" id="cityf"></div><span class="how">Pick a city to filter the answers · hover a row</span></div>
+    <div class="sv">
+      <div class="q rv"><div class="qq">Q1 · Frequency</div><h4>How often do you eat chocolate?</h4>
+        <div class="waffle"><div class="g" id="waf"></div><div class="lg" id="wafl"></div></div></div>
+      <div class="q rv" style="--d:.06s"><div class="qq">Q2 · Motivation · pick any</div><h4>Why do you reach for chocolate?</h4><div class="hb" id="q2"></div></div>
+      <div class="q rv" style="--d:.12s"><div class="qq">Q3 · What's missing · pick any</div><h4>What frustrates you about chocolate?</h4><div class="hb" id="q3" style="--lw:170px"></div></div>
+      <div class="q rv"><div class="qq">Q4 · Concept test</div><h4>Would you buy a chocolate that celebrates your city?</h4>
+        <div class="ringw"><svg viewBox="0 0 120 120" width="120"><circle cx="60" cy="60" r="50" fill="none" stroke="#ecd9bf" stroke-width="13"/><circle id="ringc" cx="60" cy="60" r="50" fill="none" stroke="var(--orange)" stroke-width="13" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16" transform="rotate(-90 60 60)"/><text id="ringt" x="60" y="68" text-anchor="middle" style="font:400 28px 'Times New Roman';fill:var(--ink)">0%</text></svg>
+          <div><p style="font-size:12.5px;color:var(--ink2);margin-bottom:8px">said definitely or probably</p><div class="hb" id="q4" style="--lw:96px"></div></div></div></div>
+      <div class="q rv" style="--d:.06s"><div class="qq">Q5 · Price</div><h4>What would you pay for a 150 g city bar?</h4><div class="cols5" id="price"></div></div>
+      <div class="q rv" style="--d:.12s"><div class="qq">Q6 · Pride · agree</div><h4>"I'd be proud to gift something from my city"</h4><div class="hb" id="q6" style="--lw:90px"></div>
+        <p class="src">58% would pay ₹200 or more for a city bar, which supports the ₹240 collector price.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="voices" data-ch="2">
+  <div class="wrap">
+    <div class="head rv"><div><div class="eyebrow">In their words</div><h2>What we heard in the interviews</h2></div>
+      <p class="lead">Chocolate is a mood, a habit and a safe gift, but almost never a memory of a place.</p></div>
+    <div class="voices" id="voicewall"></div>
+  </div>
+</section>
+
+<section id="insights" data-ch="2">
+  <div class="wrap">
+    <div class="head rv"><div><div class="eyebrow">From insight to idea</div><h2>Four things we learned, four things LOCA does</h2></div>
+      <p class="lead">Each finding from the research becomes a design decision.</p></div>
+    <div class="ins" id="ins"></div>
+  </div>
+</section>
+
+<section id="personas" data-ch="2">
+  <div class="wrap">
+    <div class="head rv"><div><div class="eyebrow">Personas</div><h2>Three people LOCA is built for</h2></div>
+      <p class="lead">Built from the interviews. Each one buys a different LOCA.</p></div>
+    <div class="row-how rv"><span class="how">Hover a persona to see their needs</span></div>
+    <div class="pers" id="pers"></div>
+  </div>
+</section>
+
+<section id="values" data-ch="2">
+  <div class="wrap">
+    <div class="head rv"><div><div class="eyebrow">Customer value mapping</div><h2>From what it does to who it makes you</h2></div>
+      <p class="lead">Each row runs from a functional benefit to the identity it expresses. Orange cells are LOCA's picks.</p></div>
+    <div class="row-how rv"><div class="btns" id="vtools"><button type="button" class="btn on" data-v="all">All value chains</button><button type="button" class="btn" data-v="sel">LOCA's picks only</button></div><span class="how">Hover a cell to trace its row</span></div>
+    <div class="vgrid rv" id="vgrid"></div>
+  </div>
+</section>
+
+<!-- ============ 03 ============ -->
+<section class="chap c3" id="c3" data-ch="3">
+  <div class="bgn">03</div>
+  <div class="wrap rv"><div class="k">Chapter three · the brand</div><h2>Introducing LOCA</h2>
+    <p class="l">Pure milk chocolate that carries a city with it, made to be eaten and kept like a souvenir.</p></div>
+  <img class="lm" src="i/l31.webp" alt="" style="width:min(520px,42vw)">
+</section>
+
+<section id="idea" data-ch="3">
+  <div class="wrap idea">
+    <div class="l rv">
+      <div><div class="eyebrow">The idea</div><div class="word">Loca <span style="color:var(--mute)">=</span> <em>local cocoa</em></div>
+        <p class="lead" style="margin-top:12px">LOCA turns everyday chocolate into a small piece of a city: rooted in local culture, made with modern flair, and built for self-expression and belonging.</p></div>
+      <div class="ib"><div class="tile"><svg viewBox="0 0 100 100"><use href="#ic-cocoa"/></svg></div><div><h4>Taste</h4><p>Every bar is pure, rich milk chocolate. The city sits on top, as local toppings and crunchy inclusions scattered over the bar, never infused into the chocolate, so the taste stays clean and familiar.</p></div></div>
+      <div class="ib"><div class="tile"><svg viewBox="0 0 100 100"><use href="#ic-jharokha"/></svg></div><div><h4>Story</h4><p>Each wrapper is a postcard from its city: the landmark on the front, a letter of local script behind it, and inside, a short poem and trivia you didn't know. Eat the chocolate, keep the city.</p></div></div>
+      <div class="ib"><div class="tile"><svg viewBox="0 0 100 100"><use href="#ic-chitthi"/></svg></div><div><h4>Gesture</h4><p>A To / From card on the back turns any bar into a note for someone.</p></div></div>
+      <p class="tagline">Har Sheher Ka Apna Swad, Har Mood Ka Apna Loca!</p>
+    </div>
+    <div class="rv" style="--d:.1s"><div class="mood" id="mood"><img src="i/l30.webp" alt="Moodboard of Indian truck art, folk illustration and bold type"><div class="lens" id="lens"></div></div>
+      <div class="row-how" style="margin-top:10px"><span class="how">Hover the moodboard to look closer</span></div></div>
+  </div>
+</section>
+
+<section id="vision" data-ch="3">
+  <div class="wrap">
+    <div class="head rv"><div><div class="eyebrow">Vision, mission &amp; edge</div><h2>Why LOCA should exist</h2></div>
+      <p class="lead">Where the brand is going, what it does every day, and the two things no competitor owns.</p></div>
+    <div class="ibs2">
+      <div class="ib rv"><div class="tile big"><svg viewBox="0 0 100 100"><use href="#ic-star"/></svg></div><div><div class="eyebrow">Vision</div><p class="it" style="font-size:21px;line-height:1.35;color:var(--ink)">To make chocolate the language of everyday expression in India by blending local culture, emotion and taste into moments that connect people.</p></div></div>
+      <div class="ib rv" style="--d:.06s"><div class="tile big"><svg viewBox="0 0 100 100"><use href="#ic-kamal"/></svg></div><div><div class="eyebrow">Mission</div><p class="it" style="font-size:21px;line-height:1.35;color:var(--ink)">To craft expressive and accessible chocolates that celebrate India's moods, cities and people.</p></div></div>
+      <div class="ib rv"><div class="tile big"><svg viewBox="0 0 100 100"><use href="#ic-pin"/></svg></div><div><h4>Cultural ownership</h4><p>The first mover in Indian emotional storytelling through chocolate: a brand that belongs to cities, not to a global portfolio.</p></div></div>
+      <div class="ib rv" style="--d:.06s"><div class="tile big"><svg viewBox="0 0 100 100"><use href="#ic-gift"/></svg></div><div><h4>Collectability</h4><p>Packaging built to be kept, swapped and shared, which turns every wrapper into recall for the brand.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="portfolio" data-ch="3">
+  <div class="wrap pf">
+    <div class="info rv">
+      <div><div class="eyebrow">Product portfolio</div><h2>Five ways to LOCA</h2><p class="lead" style="margin-top:10px">Five doors in, from a tea stall to an airport gift counter.</p></div>
+      <div class="btns" id="pftabs"></div>
+      <div id="pfi"></div>
+      <span class="how" style="align-self:flex-start">Pick a product to switch the mock-up</span>
+    </div>
+    <div class="im rv" style="--d:.1s" id="pfim"></div>
+  </div>
+</section>
+
+<section id="cities" data-ch="3">
+  <div class="wrap">
+    <div class="head rv"><div><div class="eyebrow">Loca Heritage · one city, one flavour</div><h2>This chocolate has plans to travel</h2></div>
+      <p class="lead">Four launch cities, four toppings on the same milk chocolate.</p></div>
+    <div class="citybox rv" id="citybox"><div class="map"><svg id="map"></svg></div><div class="flav" id="flav"></div><span class="how cityhow">Tap a chocolate on the map</span></div>
+  </div>
+</section>
+
+<!-- ============ 04 ============ -->
+<section class="chap c4" id="c4" data-ch="4">
+  <div class="bgn">04</div>
+  <div class="wrap rv"><div class="k">Chapter four · brand design</div><h2>How LOCA looks, and why</h2>
+    <p class="l">The logo, colour, type, icons and packaging, and the thinking behind each.</p></div>
+  <img class="lm" src="i/l10.webp" alt="" style="width:min(640px,48vw)">
+  <div id="c4spr"></div>
+</section>
+
+<section id="logo" data-ch="4">
+  <div class="wrap">
+    <div class="lg-stage">
+      <div class="rv"><div class="eyebrow">The logo</div><h2>A word that stands up like a skyline</h2>
+        <p class="lead" style="margin-top:14px;max-width:480px">The wordmark is "loca" drawn in a heavy, condensed letter and turned on its side, so it stacks upward like a tower or a shop sign on a city street.</p>
+        <div class="row-how" style="margin-top:16px"><span class="how">Hover a colourway to turn the mark</span></div></div>
+      <div class="bw rv" style="--d:.1s"><div style="background:#fff;color:#111"><svg viewBox="0 0 266.8 368.0"><use href="#lmark"/></svg></div><div style="background:#111;color:#fff"><svg viewBox="0 0 266.8 368.0"><use href="#lmark"/></svg></div></div>
+    </div>
+    <div class="cways" id="cways"></div>
+  </div>
+</section>
+
+<section id="colour" data-ch="4">
+  <div class="wrap">
+    <div class="head rv"><div><div class="eyebrow">Colour &amp; type</div><h2>Each city wears its own colour</h2></div>
+      <p class="lead">City colours are sampled from the wrappers; cream and cocoa hold the system together. <span class="how" style="margin-top:8px">Click a swatch to copy it</span></p></div>
+    <div class="colors rv" id="colors"></div>
+    <div class="type rv">
+      <div class="ib"><div class="tile"><svg viewBox="0 0 100 100"><use href="#ic-chitthi"/></svg></div><div><h4>Flavour script</h4><p>Specimen shown in a close free match. A flowing calligraphic script, used only for flavour names and "Rich Milk Chocolate", so the pack reads like a hand-written note.</p></div><div style="font-family:'Pinyon Script',cursive;color:var(--orange);line-height:1.1"><div style="font-size:40px">Victorian Crisper</div><div style="font-size:20px;color:var(--ink2)">Aa Bb Cc Dd Ee Ff Gg Hh</div></div></div>
+      <div class="ib"><div class="tile"><svg viewBox="0 0 100 100"><use href="#ic-bar"/></svg></div><div><h4>Copy sans</h4><p>A clean geometric sans for descriptions, ingredients and trivia, so the busy illustrations stay readable.</p></div><div style="line-height:1.15"><div style="font:300 30px var(--sans)">Light &amp; crispy.</div><div style="font:400 17px var(--sans);color:var(--ink2)">Aa Bb Cc Dd Ee Ff 0123</div></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="icons" data-ch="4">
+  <div class="wrap">
+    <div class="head rv"><div><div class="eyebrow">Icon set</div><h2>Little things from Indian streets</h2></div>
+      <p class="lead">A hand-printed icon family for social, web, shelf strips and every info box in this book. <span class="how" style="margin-top:8px">Hover an icon</span></p></div>
+    <div class="icons rv"><div class="ig" id="iconset"></div></div>
+  </div>
+</section>
+
+<section id="pack" data-ch="4">
+  <div class="wrap">
+    <div class="head rv"><div><div class="eyebrow">Packaging · the wrapper</div><h2>A city in every wrapper</h2></div>
+      <p class="lead">The full wrapper, unfolded. The front sells the city, the back makes it a gift.</p></div>
+    <div class="row-how rv" style="justify-content:space-between"><div class="btns" id="dietabs"></div><span class="how">Tap a number or a label to read it</span></div>
+    <div class="pk">
+      <div class="die rv" id="die"><img id="dieimg" alt="Unfolded LOCA wrapper"></div>
+      <div class="legend rv" style="--d:.1s" id="dielegend"><div class="detail" id="dield"></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="inside" data-ch="4">
+  <div class="wrap inside">
+    <div class="rv"><img src="i/l16.webp" alt="Inside of the Delhi wrapper with a poem and a fun fact" style="filter:drop-shadow(0 16px 24px rgba(43,28,20,.15))"></div>
+    <div class="rv" style="--d:.1s"><div class="eyebrow">Packaging · the inside</div><h2>Open it and the city keeps talking</h2>
+      <p class="lead" style="margin-top:14px">The inside is printed in one quiet tone with the skyline, a short poem and a fun fact.</p>
+      <div class="ib" style="margin-top:20px"><div class="tile"><svg viewBox="0 0 100 100"><use href="#ic-chitthi"/></svg></div><div><h4>Delhi · "Bold heart, big stories"</h4><p class="it" style="font-size:18px;color:var(--ink)">"Delhi doesn't rush, it arrives."</p></div></div>
+      <div class="ib" style="margin-top:10px"><div class="tile"><svg viewBox="0 0 100 100"><use href="#ic-star"/></svg></div><div><h4>Fun fact</h4><p>The Delhi Metro carries more people a day than many entire cities.</p></div></div></div>
+  </div>
+</section>
+
+<section id="mock3d" data-ch="4">
+  <div class="wrap m3">
+    <div class="rv m3l"><div class="eyebrow">Mock-ups</div><h2>In the hand, from every side</h2>
+      <p class="lead" style="margin-top:8px">One wrapper, four cities. <span class="how" style="margin-top:8px">Drag the bar to turn it · pick a city</span></p>
+      <div class="btns" id="b3tabs" style="margin-top:18px"></div>
+      <div class="ib" style="margin-top:14px"><div class="tile big"><svg viewBox="0 0 100 100"><use href="#ic-bar"/></svg></div><div><h3 id="b3name" class="it" style="font-size:34px"></h3><p id="b3d" style="margin-top:6px"></p>
+        <div class="spec" style="margin-top:14px"><div><small>Net weight</small><b>150 g</b></div><div><small>MRP</small><b>₹240</b></div><div><small>Chocolate</small><b>Pure milk</b></div></div></div></div></div>
+    <div class="rv" style="--d:.1s"><div class="bar3d" id="bar3d"><div class="b" id="b3"><div class="f fr"></div><div class="f bk"></div><div class="f l"></div><div class="f r"></div><div class="f t"></div><div class="f bo"></div></div><div class="shadow"></div></div></div>
+  </div>
+</section>
+
+<section id="mockups" data-ch="4">
+  <div class="wrap">
+    <div class="head rv"><div><div class="eyebrow">Mock-ups</div><h2>On the table, on the wall</h2></div>
+      <p class="lead">The collection in use. <span class="how" style="margin-top:8px">Hover to pause · tap an image to enlarge it</span></p></div>
+    <div class="cars rv">
+      <div class="car c1r"><div class="trk"><figure><img src="i/l42.webp" alt="Festive table" loading="lazy"><figcaption>Festive table</figcaption></figure><figure><img src="i/l38.webp" alt="On a bed of chocolate" loading="lazy"><figcaption>On a bed of chocolate</figcaption></figure><figure><img src="i/l40.webp" alt="The Heritage collection" loading="lazy"><figcaption>The Heritage collection</figcaption></figure><figure><img src="i/l04.webp" alt="Loca Pop squares" loading="lazy"><figcaption>Loca Pop squares</figcaption></figure><figure><img src="i/l32.webp" alt="Loca Heritage wraps" loading="lazy"><figcaption>Loca Heritage wraps</figcaption></figure><figure><img src="i/l00.webp" alt="Collector bars" loading="lazy"><figcaption>Collector bars</figcaption></figure><figure><img src="i/l12.webp" alt="Loca Treats box" loading="lazy"><figcaption>Loca Treats box</figcaption></figure><figure><img src="i/l25.webp" alt="Loca Roots box" loading="lazy"><figcaption>Loca Roots box</figcaption></figure><figure><img src="i/l14.webp" alt="Kolkata &amp; Mumbai" loading="lazy"><figcaption>Kolkata &amp; Mumbai</figcaption></figure><figure><img src="i/l29.webp" alt="Metro posters" loading="lazy"><figcaption>Metro posters</figcaption></figure><figure><img src="i/l42.webp" alt="Festive table" loading="lazy"><figcaption>Festive table</figcaption></figure><figure><img src="i/l38.webp" alt="On a bed of chocolate" loading="lazy"><figcaption>On a bed of chocolate</figcaption></figure><figure><img src="i/l40.webp" alt="The Heritage collection" loading="lazy"><figcaption>The Heritage collection</figcaption></figure><figure><img src="i/l04.webp" alt="Loca Pop squares" loading="lazy"><figcaption>Loca Pop squares</figcaption></figure><figure><img src="i/l32.webp" alt="Loca Heritage wraps" loading="lazy"><figcaption>Loca Heritage wraps</figcaption></figure><figure><img src="i/l00.webp" alt="Collector bars" loading="lazy"><figcaption>Collector bars</figcaption></figure><figure><img src="i/l12.webp" alt="Loca Treats box" loading="lazy"><figcaption>Loca Treats box</figcaption></figure><figure><img src="i/l25.webp" alt="Loca Roots box" loading="lazy"><figcaption>Loca Roots box</figcaption></figure><figure><img src="i/l14.webp" alt="Kolkata &amp; Mumbai" loading="lazy"><figcaption>Kolkata &amp; Mumbai</figcaption></figure><figure><img src="i/l29.webp" alt="Metro posters" loading="lazy"><figcaption>Metro posters</figcaption></figure></div></div>
+      <div class="car c2r"><div class="trk"><figure><img src="i/l23.webp" alt="Kolkata" loading="lazy"><figcaption>Kolkata</figcaption></figure><figure><img src="i/l11.webp" alt="Kolkata wrap" loading="lazy"><figcaption>Kolkata wrap</figcaption></figure><figure><img src="i/l36.webp" alt="Hyderabad" loading="lazy"><figcaption>Hyderabad</figcaption></figure><figure><img src="i/l43.webp" alt="Hyderabad wrap" loading="lazy"><figcaption>Hyderabad wrap</figcaption></figure><figure><img src="i/l13.webp" alt="Mumbai" loading="lazy"><figcaption>Mumbai</figcaption></figure><figure><img src="i/l46.webp" alt="Mumbai wrap" loading="lazy"><figcaption>Mumbai wrap</figcaption></figure><figure><img src="i/l34.webp" alt="Delhi" loading="lazy"><figcaption>Delhi</figcaption></figure><figure><img src="i/l37.webp" alt="Delhi wrap" loading="lazy"><figcaption>Delhi wrap</figcaption></figure><figure><img src="i/l23.webp" alt="Kolkata" loading="lazy"><figcaption>Kolkata</figcaption></figure><figure><img src="i/l11.webp" alt="Kolkata wrap" loading="lazy"><figcaption>Kolkata wrap</figcaption></figure><figure><img src="i/l36.webp" alt="Hyderabad" loading="lazy"><figcaption>Hyderabad</figcaption></figure><figure><img src="i/l43.webp" alt="Hyderabad wrap" loading="lazy"><figcaption>Hyderabad wrap</figcaption></figure><figure><img src="i/l13.webp" alt="Mumbai" loading="lazy"><figcaption>Mumbai</figcaption></figure><figure><img src="i/l46.webp" alt="Mumbai wrap" loading="lazy"><figcaption>Mumbai wrap</figcaption></figure><figure><img src="i/l34.webp" alt="Delhi" loading="lazy"><figcaption>Delhi</figcaption></figure><figure><img src="i/l37.webp" alt="Delhi wrap" loading="lazy"><figcaption>Delhi wrap</figcaption></figure></div></div>
+    </div>
+
+
+
+  </div>
+</section>
+
+<!-- ============ 05 ============ -->
+<section class="chap c5" id="c5" data-ch="5">
+  <div class="bgn">05</div>
+  <div class="wrap rv"><div class="k">Chapter five · go to market</div><h2 style="max-width:560px">Who buys, how we earn, and where we go next</h2>
+    <p class="l">Segments and positioning, the money model, marketing, launch and expansion.</p></div>
+  <div class="lmrow"><img src="i/l08.webp" alt="" style="left:70px;width:440px;opacity:.3"><img src="i/l10.webp" alt="" style="left:420px;width:330px;opacity:.3"><img src="i/l06.webp" alt="" style="left:0;height:300px;opacity:.55"><img src="i/l31.webp" alt="" style="left:560px;width:230px;opacity:.55"></div>
+</section>
+
+<section id="who" data-ch="5">
+  <div class="wrap">
+    <div class="head rv"><div><div class="eyebrow">Segmentation</div><h2>Who LOCA is for</h2></div>
+      <p class="lead">Core buyers are 12–45, urban, and looking for something that says where they're from.</p></div>
+    <div class="ibs4">
+      <div class="ib rv"><div class="tile"><svg viewBox="0 0 100 100"><use href="#ic-people"/></svg></div><div><h4>Demographic</h4><ul><li>Core: 12–45 years</li><li>Gen Z &amp; millennials</li><li>Urban families</li><li>Affluent gifters</li></ul></div></div>
+      <div class="ib rv" style="--d:.06s"><div class="tile"><svg viewBox="0 0 100 100"><use href="#ic-pin"/></svg></div><div><h4>Geographic</h4><ul><li>Metros &amp; Tier 1: premium and mid-tier</li><li>Tier 2: impulse</li><li>Migrants away from home</li></ul></div></div>
+      <div class="ib rv" style="--d:.12s"><div class="tile"><svg viewBox="0 0 100 100"><use href="#ic-kamal"/></svg></div><div><h4>Psychographic</h4><ul><li>Local identity seekers</li><li>Fun-seekers</li><li>Everyday indulgers</li></ul></div></div>
+      <div class="ib rv" style="--d:.18s"><div class="tile"><svg viewBox="0 0 100 100"><use href="#ic-moon"/></svg></div><div><h4>Behavioural</h4><ul><li>Late-night treats</li><li>Family sharing</li><li>Festive &amp; visit-home gifting</li></ul></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="position" data-ch="5">
+  <div class="wrap tp">
+    <div class="rv"><div class="hd"><div class="eyebrow">Targeting</div><h2>Three tiers, three bars</h2><p style="margin-top:8px">Aim at the core, reach the rings. <span class="how">Hover a ring</span></p></div>
+      <div class="box tgt"><svg viewBox="0 0 400 400" id="bull"></svg><div class="tgl" id="tgl"></div></div></div>
+    <div class="rv" style="--d:.1s"><div class="hd"><div class="eyebrow">Positioning</div><h2>Expressive, yet affordable</h2><p style="margin-top:8px">Milk chocolate for modern Indians who want culture in a bite. <span class="how">Hover a brand</span></p></div>
+      <div class="box"><div class="pmap"><div class="ax-y">COST →</div><div class="plot" id="plot"><div class="zone"><span>White space</span></div></div><div class="ax-x">EXPRESSIVE / CULTURAL →</div></div></div></div>
+  </div>
+</section>
+
+<section id="earn" data-ch="5">
+  <div class="wrap">
+    <div class="head rv"><div><div class="eyebrow">How we earn</div><h2>Volume at the bottom, margin at the top</h2></div>
+      <div><p class="lead">An illustrative model for one ₹240 collector bar, and where revenue comes from.</p><p style="margin-top:8px"><span class="sim">Illustrative estimate, not audited costs</span></p></div></div>
+    <div class="earn">
+      <div class="panel rv"><div class="row-how" style="justify-content:space-between"><div class="eyebrow" style="margin:0">Where ₹240 goes</div><span class="how">Hover a line</span></div><div class="wf" id="wf"></div><p class="wfnote" id="wfnote"></p></div>
+      <div class="panel rv" style="--d:.1s"><div class="row-how" style="justify-content:space-between"><div class="eyebrow" style="margin:0">Year-one revenue by channel</div><span class="how">Hover a channel</span></div><div class="hb" id="chan" style="--lw:190px;gap:9px"></div>
+        <p class="src">GST on chocolate is 5% from 22 September 2025. Margins are typical FMCG ranges. Quick commerce leads because late-night buying lives there.</p></div>
+    </div>
+    <div class="tiers" style="margin-top:14px">
+      <div class="tier rv" style="background:var(--orange)"><small>Mini · 15–20 g</small><div class="p">₹15</div><h4>Builds reach</h4><p>Kiranas, tea stalls, canteens.</p><div class="meter"><span>Volume</span><i style="--w:90%"></i><span>Margin</span><i style="--w:22%"></i></div></div>
+      <div class="tier rv" style="background:var(--teal);--d:.06s"><small>Standard · 50–80 g</small><div class="p">₹65</div><h4>Builds habit</h4><p>Supermarkets, chemists, e-commerce.</p><div class="meter"><span>Volume</span><i style="--w:55%"></i><span>Margin</span><i style="--w:50%"></i></div></div>
+      <div class="tier rv" style="background:var(--navy);--d:.12s"><small>Collector · 150 g</small><div class="p">₹240</div><h4>Earns the margin</h4><p>Airports, D2C, gifting counters.</p><div class="meter"><span>Volume</span><i style="--w:22%"></i><span>Margin</span><i style="--w:88%"></i></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="mix" data-ch="5">
+  <div class="wrap">
+    <div class="head rv"><div><div class="eyebrow">Marketing mix</div><h2>The 4 Ps</h2></div>
+      <p class="lead">Product, price, place and promotion at a glance. <span class="how" style="margin-top:8px">Hover a card to flip it</span></p></div>
+    <div class="mix4" id="mix4"></div>
+  </div>
+</section>
+
+<section id="marketing" data-ch="5">
+  <div class="wrap">
+    <div class="head rv"><div><div class="eyebrow">Marketing strategy</div><h2>Selling the city before the chocolate</h2></div>
+      <p class="lead">Four campaign pillars, each tied to a finding from the research.</p></div>
+    <div class="ibs4 pillars">
+      <div class="ib rv"><div class="tile"><svg viewBox="0 0 100 100"><use href="#ic-gift"/></svg></div><div><h4>Collect the cities</h4><p>City drops and a passport card stamped with every wrapper.</p><div class="ex">46% would collect all four</div></div></div>
+      <div class="ib rv" style="--d:.06s"><div class="tile"><svg viewBox="0 0 100 100"><use href="#ic-chitthi"/></svg></div><div><h4>Write it, gift it</h4><p>"Say it with LOCA" Reels of real notes on the To / From card.</p><div class="ex">62% would write on it</div></div></div>
+      <div class="ib rv" style="--d:.12s"><div class="tile"><svg viewBox="0 0 100 100"><use href="#ic-pin"/></svg></div><div><h4>Missing home</h4><p>Ads for people living away from their city, timed to festivals.</p><div class="ex">"I carry mishti home, never chocolate."</div></div></div>
+      <div class="ib rv" style="--d:.18s"><div class="tile"><svg viewBox="0 0 100 100"><use href="#ic-moon"/></svg></div><div><h4>After 9 pm</h4><p>Quick-commerce banners for the late-night self-reward.</p><div class="ex">~20% of q-comm chocolate sells after 9 pm</div></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="social" data-ch="5">
+  <div class="wrap">
+    <div class="head rv"><div><div class="eyebrow">Promotion ads</div><h2>@theoriginalloca</h2></div>
+      <p class="lead">Every post sells a city first. <span class="how" style="margin-top:8px">Tap a post on the phone or an ad</span></p></div>
+    <div class="social">
+      <div class="phone rv"><div class="screen">
+        <div class="ig-top">theoriginalloca ⌄ <span style="font-weight:400">⊕ ☰</span></div>
+        <div class="ig-prof"><div class="ig-av"><svg viewBox="0 0 266.8 368.0"><use href="#lmark"/></svg></div><div class="ig-stats"><div><b>12</b>posts</div><div><b id="fol">0</b>followers</div><div><b>1</b>following</div></div></div>
+        <div class="ig-bio"><b>LOCA · the original Indian chocolate</b>This chocolate has plans to travel</div>
+        <div class="ig-grid" id="iggrid"></div>
+        <div class="ig-post" id="igpost"></div>
+      </div></div>
+      <div class="ads rv" style="--d:.1s" id="ads"></div>
+    </div>
+  </div>
+</section>
+
+<section id="launch" data-ch="5">
+  <div class="wrap">
+    <div class="head rv"><div><div class="eyebrow">Launch strategy</div><h2>A 36-month roadmap</h2></div>
+      <p class="lead">Prove it in the metros, scale through gifting, then widen into travel, exports and mass. <span class="how" style="margin-top:8px">Hover a phase to focus it</span></p></div>
+    <div class="road rv" id="road"></div>
+  </div>
+</section>
+
+<section id="expand" data-ch="5">
+  <div class="wrap">
+    <div class="head rv"><div><div class="eyebrow">Expansion strategy</div><h2>One new city at a time</h2></div>
+      <p class="lead">Every new city is a new topping, a new wrapper and a new reason to collect. <span class="how" style="margin-top:8px">Pick a year</span></p></div>
+    <div class="expand">
+      <div class="exmap rv"><svg id="exmap"></svg></div>
+      <div class="steps rv" style="--d:.1s" id="steps"></div>
+    </div>
+  </div>
+</section>
+
+<footer data-ch="5">
+  <div class="logo"><svg viewBox="0 0 266.8 368.0" style="color:var(--cream)"><use href="#lmark"/></svg></div>
+  <p class="t">this chocolate's got travel plans</p>
+  <p class="s">VIBRANT · CULTURAL · EXPRESSIVE</p>
+  <div class="srcs">
+    <b>Sources</b><br>
+    IBEF, Decoding the growth of India's chocolate market (IMARC data) · <a href="https://www.ibef.org/blogs/decoding-the-growth-of-india-s-chocolate-market">ibef.org</a><br>
+    Mordor Intelligence, India Chocolate Market · <a href="https://www.mordorintelligence.com/industry-reports/india-chocolate-market">mordorintelligence.com</a><br>
+    Statista, The world's biggest chocolate consumers · <a href="https://www.statista.com/chart/amp/3668/the-worlds-biggest-chocolate-consumers/">statista.com</a><br>
+    Inkl, How does India like its chocolate · <a href="https://inkl.com/news/world-chocolate-day-how-does-india-like-it-s-chocolate">inkl.com</a><br>
+    IndBiz, From Cadbury to Hershey (Euromonitor share) · <a href="https://indbiz.gov.in/?p=17224">indbiz.gov.in</a><br>
+    Redseer, From gifting to cravings · <a href="https://redseer.com/articles/from-gifting-to-cravings-how-quick-commerce-is-changing-chocolate-consumption/">redseer.com</a><br>
+    BW Retail World, Late-night unplanned purchases · <a href="https://bwretailworld.com/food-beverage/late-night-unplanned-purchases-driving-online-chocolate-demand-report">bwretailworld.com</a><br>
+    Entrepreneur India, Growth of Indian premium chocolate · <a href="https://india.entrepreneur.com/news-and-trends/from-luxury-shelves-to-kirana-stores-the-delectable-growth/436065">entrepreneur.com</a><br>
+    Mintel, Gen Z dessert culture in India · <a href="https://www.mintel.com/press-centre/gen-z-redefines-dessert-culture-in-india/">mintel.com</a><br>
+    Business Today, GST 2.0 rate on chocolate · <a href="https://www.businesstoday.in/latest/economy/story/chocolates-with-cocoa-cereal-flakes-pastries-ice-cream-to-be-now-taxed-5-from-earlier-18-491310-2025-08-27">businesstoday.in</a><br>
+    The survey, interviews, quotes and personas in chapter two are a simulated sample created for this project.
+  </div>
+  <svg viewBox="0 0 1440 260" preserveAspectRatio="xMidYMax slice" id="footScene" style="display:block;width:100%;margin-top:60px"></svg>
+</footer>
+
+<script>
+const LOGO = { w: 266.8, h: 368.0, d: "M17.8 282.8L17.8 313.0L18.5 315.8L17.8 319.8L17.8 339.2L18.8 346.2L20.8 351.0L25.0 356.5L31.0 361.0L41.2 365.5L55.2 367.8L187.8 367.8L192.0 366.8L194.2 365.2L197.5 358.8L198.5 349.2L198.8 324.8L201.2 321.5L204.0 320.8L206.8 322.5L208.8 327.8L208.8 360.0L212.5 366.0L215.0 367.2L219.2 367.8L263.8 367.8L266.5 366.8L259.0 359.8L253.5 352.0L249.5 341.8L247.5 333.0L247.5 258.2L246.0 256.2L211.5 256.0L208.5 257.8L206.2 262.2L204.8 263.0L200.5 257.8L196.0 256.0L43.5 256.0L35.5 258.5L29.5 261.8L23.5 268.2Z M64.8 298.5L68.2 293.0L73.5 290.8L149.0 291.0L150.8 293.2L150.8 329.8L148.2 332.0L72.2 331.8L67.5 329.2L64.8 324.2Z M20.0 178.5L17.8 192.8L17.8 204.0L19.5 208.5L21.0 217.2L24.5 225.5L31.2 234.2L36.8 239.2L47.0 244.8L54.8 247.8L62.5 249.8L243.0 249.8L245.5 249.2L247.2 247.8L247.5 207.5L247.0 205.0L245.5 203.2L74.5 203.0L71.2 201.8L69.0 198.5L69.5 195.0L74.5 192.8L245.5 192.5L247.5 189.8L247.5 148.2L245.2 146.0L238.5 146.0L234.8 145.0L69.5 145.0L61.5 146.0L48.5 149.5L36.8 155.5L24.8 168.0Z M245.2 49.2L236.0 31.0L229.5 24.0L218.8 15.8L202.5 7.8L191.0 4.2L166.8 0.0L149.5 1.0L133.2 4.2L120.5 8.5L109.5 14.0L96.8 23.5L89.2 32.0L81.0 47.5L78.0 58.5L76.8 66.8L76.8 79.0L77.8 86.0L81.5 97.5L77.8 99.0L70.0 98.0L67.5 95.5L67.5 23.8L66.2 18.5L64.0 14.0L59.8 9.0L54.8 5.2L49.2 3.0L38.8 1.0L22.5 1.0L18.8 2.0L2.5 2.0L0.0 2.8L8.8 10.5L13.2 16.0L16.5 22.5L17.8 28.8L17.8 45.0L18.8 48.8L17.8 56.8L18.8 64.8L18.8 101.0L18.0 105.0L19.0 116.2L24.2 125.8L29.8 131.2L41.0 136.8L48.5 138.8L138.8 138.8L142.5 139.8L176.0 139.8L186.8 138.8L193.8 139.8L197.5 138.8L202.2 138.8L208.8 136.5L219.5 130.2L230.8 119.0L238.5 107.0L244.2 94.0L244.8 88.5L247.5 80.0L247.5 74.8L248.5 71.0L247.5 58.8Z M137.0 53.2L140.0 50.5L146.5 48.8L184.8 48.8L191.0 51.0L194.0 55.2L195.2 60.8L194.8 81.2L193.5 85.5L189.8 89.2L184.8 91.0L169.5 91.0L165.8 90.0L160.0 90.8L150.5 90.0L146.5 90.8L139.5 88.8L137.2 86.5L135.5 82.0L135.5 57.8Z" };
+const INDIA = {"w": 600, "h": 671.7, "path": "M192.1,35.7L194.3,36.2L194.8,35.6L195.5,36.4L198.1,34.8L200.1,36.2L200.6,34.0L202.7,33.4L203.8,34.6L205.1,34.2L206.0,32.2L205.6,31.6L206.9,30.3L210.3,30.2L211.0,29.1L212.9,29.5L215.7,27.5L218.3,27.1L219.5,24.8L223.0,26.2L224.0,25.4L228.0,25.9L229.5,24.5L231.5,25.0L231.8,27.1L232.5,27.6L234.2,26.5L234.2,28.4L235.5,29.2L236.9,32.2L239.2,32.5L239.8,33.7L242.0,32.4L242.9,33.1L242.3,34.1L244.1,37.0L246.7,35.1L246.4,34.2L247.2,33.7L250.3,34.7L251.4,35.8L251.4,37.0L248.8,38.6L248.8,41.9L248.2,41.8L247.0,43.8L247.8,46.6L246.8,47.6L247.2,48.8L245.8,49.3L245.0,51.4L244.3,51.7L244.5,52.9L242.0,53.6L240.9,53.1L238.6,54.6L238.7,57.9L236.8,57.8L235.2,58.6L233.5,57.9L232.9,58.5L234.8,61.7L234.9,63.3L232.5,64.3L232.4,65.8L231.0,66.3L230.7,68.5L226.3,68.0L224.5,68.8L222.3,67.7L220.1,69.1L223.0,74.0L222.7,75.5L224.3,76.6L222.5,77.2L220.5,76.9L220.1,77.9L220.7,78.4L221.2,82.3L221.7,83.2L223.0,83.6L224.6,86.2L225.6,86.6L226.9,85.4L228.6,86.4L230.8,86.5L229.2,90.7L229.9,92.0L230.6,92.0L230.5,92.5L232.1,93.4L232.3,95.1L233.9,96.0L233.7,97.8L231.7,99.4L230.9,101.3L229.6,101.1L229.2,100.3L228.1,100.5L227.5,101.4L225.1,102.2L224.5,104.6L222.7,104.4L221.8,105.4L217.9,102.2L217.5,100.2L218.0,99.2L217.1,97.4L214.9,98.5L214.9,99.4L212.5,99.2L210.0,101.1L211.6,103.0L211.2,104.2L212.4,106.1L211.9,106.7L214.1,108.4L214.9,110.0L215.9,110.3L217.0,112.7L217.9,112.9L217.1,116.3L216.3,117.1L217.3,119.9L218.3,119.9L219.3,121.5L216.7,123.7L218.3,125.1L217.3,126.8L217.9,128.0L220.4,128.5L221.3,126.8L222.8,127.2L222.8,125.5L224.5,124.9L225.9,126.1L225.9,126.9L227.3,127.5L227.1,129.2L228.6,130.1L228.9,131.7L230.9,132.5L231.2,134.4L232.8,134.2L233.8,135.9L234.8,136.3L237.9,134.8L240.2,135.6L241.5,137.6L243.1,137.9L245.3,139.8L246.5,139.2L247.3,140.4L247.9,140.2L248.1,141.1L246.9,142.3L247.4,144.2L249.4,144.6L250.1,145.6L251.5,145.5L254.1,147.1L255.4,146.6L258.0,148.2L259.4,149.9L264.1,151.6L264.4,152.5L263.4,153.0L262.1,153.2L261.6,152.1L260.7,153.3L261.0,154.2L258.6,156.0L258.3,156.9L256.8,158.0L255.3,158.0L253.1,161.6L251.9,161.4L250.5,162.7L251.6,165.1L251.3,166.0L250.0,167.0L250.1,167.7L248.8,168.7L249.2,169.2L247.9,169.4L249.5,172.2L249.1,174.7L248.1,174.3L248.5,176.1L247.8,176.6L246.7,176.2L245.9,176.9L245.7,179.1L244.2,181.1L244.5,183.1L248.2,184.6L250.4,187.3L252.2,187.4L253.6,189.1L253.3,186.6L254.6,186.1L255.1,187.0L256.7,187.1L257.1,188.3L258.7,188.8L259.2,189.7L260.7,190.5L261.4,190.1L261.8,191.2L263.1,191.3L262.8,191.7L263.9,191.3L264.2,192.6L267.8,193.4L268.3,195.0L270.1,197.0L270.0,198.4L271.1,198.2L271.2,197.4L272.7,197.8L273.3,199.5L277.8,201.6L281.7,204.5L282.5,204.5L283.4,202.9L285.5,203.0L286.5,204.3L288.3,204.8L293.2,208.4L298.5,207.5L299.6,210.5L299.1,212.4L303.1,212.4L305.2,213.6L308.4,213.4L311.1,216.2L312.9,214.4L312.5,212.9L317.1,213.1L322.3,215.8L322.7,215.1L321.6,214.1L321.9,213.6L325.6,213.9L327.1,212.0L328.2,212.0L328.1,212.7L329.3,213.1L329.3,213.7L330.3,213.4L331.1,215.0L337.8,216.0L339.2,218.6L338.3,222.5L341.3,223.6L342.0,223.0L343.4,224.2L344.8,224.4L345.0,225.3L346.7,225.9L346.1,226.7L349.5,226.4L349.2,227.7L349.9,228.8L352.4,229.2L358.5,226.3L360.5,227.7L360.7,231.2L363.1,232.2L363.1,233.1L365.0,232.1L365.3,231.2L366.7,230.9L370.6,232.6L373.0,231.9L377.2,233.7L377.8,234.6L381.1,236.3L381.8,235.5L383.2,235.9L384.5,235.4L385.3,234.2L386.9,233.8L388.1,232.7L388.5,235.7L390.0,236.7L392.0,236.6L392.1,237.3L393.6,237.9L394.2,236.6L396.2,235.9L399.0,237.2L400.5,236.0L402.4,236.5L402.9,235.2L404.1,236.0L404.9,234.8L407.3,237.6L409.0,236.2L409.1,233.8L411.0,229.3L410.7,226.5L409.6,224.6L409.9,223.8L407.9,222.7L406.9,220.8L408.5,216.0L408.0,215.3L408.7,213.9L408.1,212.5L411.2,206.0L410.7,205.3L411.2,204.6L409.6,203.2L410.1,202.1L411.4,202.7L412.0,202.0L412.3,202.6L414.1,201.7L415.7,201.8L417.3,200.1L418.4,200.6L418.5,199.5L420.2,198.7L420.9,199.7L422.7,199.6L424.3,201.0L424.3,202.9L425.0,203.1L425.4,204.5L424.8,205.4L424.6,208.7L422.8,210.9L423.7,214.5L426.1,216.2L425.9,217.1L423.6,218.0L422.5,220.3L425.1,221.1L425.1,224.7L426.1,223.6L426.6,225.0L428.1,224.8L429.7,225.9L430.4,227.7L433.1,227.6L435.5,226.5L437.3,227.9L439.1,227.6L441.0,228.4L440.5,229.6L443.2,229.4L443.6,230.1L445.4,230.1L445.4,229.3L449.1,229.5L452.2,228.5L452.9,226.6L454.4,226.8L455.5,225.7L456.8,225.6L459.4,227.5L462.9,228.6L469.8,228.3L470.7,227.4L475.6,228.3L477.1,227.0L478.9,228.1L482.9,227.8L487.1,225.2L490.4,226.9L491.4,226.4L491.8,224.4L489.9,221.7L489.8,219.8L490.7,218.3L490.0,217.8L491.8,217.1L490.6,216.2L489.6,212.8L484.5,213.2L483.0,212.3L482.1,212.8L480.3,210.6L480.7,210.0L480.3,209.5L481.7,208.0L481.9,206.6L486.1,206.6L486.7,207.5L487.7,207.6L488.9,206.3L490.4,206.2L494.3,203.8L495.3,204.2L495.8,205.8L498.0,205.0L498.6,205.9L499.5,204.6L504.2,201.8L504.3,200.1L502.7,199.6L503.2,198.0L508.2,196.9L508.7,195.6L512.8,193.2L513.7,190.4L518.5,186.7L522.6,186.2L522.9,186.9L524.4,186.6L526.0,185.0L528.6,184.9L528.5,184.2L529.8,183.2L530.7,183.8L530.9,182.5L534.0,180.6L535.7,180.7L537.8,178.6L536.0,177.1L536.3,175.8L538.1,175.8L539.7,174.5L541.4,174.4L543.2,172.7L544.6,172.2L545.7,174.1L546.8,174.6L546.9,175.6L548.5,175.2L551.3,176.4L550.7,175.4L552.8,176.1L553.0,177.1L555.2,176.8L556.2,177.7L557.0,176.2L559.3,176.4L559.7,174.9L560.2,176.2L561.2,176.4L561.1,175.0L563.1,175.1L563.3,174.0L565.4,174.7L566.1,174.2L566.0,172.6L567.5,171.5L568.8,172.3L570.7,170.9L572.5,170.7L574.2,171.6L574.5,172.7L576.8,173.8L576.7,174.4L577.6,175.0L577.3,176.3L575.5,177.0L575.8,177.7L575.2,178.4L578.1,176.7L578.8,178.3L580.5,179.3L580.6,180.5L582.1,180.6L582.1,182.3L583.4,183.2L583.1,184.0L584.3,185.1L584.5,186.3L582.5,186.1L581.9,188.5L581.1,188.7L580.9,189.8L579.8,189.7L579.7,190.2L581.1,190.4L581.6,191.9L581.5,189.4L584.0,187.6L585.5,188.3L586.0,187.8L587.0,189.9L589.0,190.7L590.3,193.5L591.9,194.2L593.5,193.1L594.5,193.3L597.7,196.2L599.3,196.8L598.3,200.0L599.2,199.9L600.0,201.1L599.3,202.1L599.4,204.1L598.0,203.2L597.0,203.6L593.7,207.2L592.5,206.9L591.5,208.7L590.6,208.8L589.6,210.1L590.6,212.2L589.9,213.5L595.2,220.3L594.7,221.5L593.2,221.5L591.6,220.1L589.2,219.4L589.5,217.7L587.7,215.8L585.8,215.2L583.8,215.4L582.1,217.2L580.4,216.7L576.1,217.3L571.8,219.5L570.2,222.4L567.3,223.2L565.7,226.1L564.5,225.6L563.3,227.6L561.6,227.4L559.7,230.1L557.1,231.2L555.6,230.5L553.9,232.0L552.1,235.7L553.5,237.3L553.3,243.4L554.6,244.0L551.1,247.9L551.8,250.9L549.5,253.0L548.4,254.7L548.7,255.2L547.7,255.3L546.4,257.1L544.3,257.4L543.3,259.0L542.1,263.0L545.5,265.0L545.6,266.9L544.6,268.5L545.0,269.2L543.3,271.3L542.7,274.1L541.4,274.3L540.8,276.8L539.7,277.2L539.0,279.2L538.5,279.2L538.7,280.2L536.9,282.6L533.5,293.3L532.9,293.6L532.3,292.4L528.9,291.0L526.4,291.5L525.3,289.8L522.6,289.6L521.9,290.8L521.3,290.3L520.2,291.2L518.3,288.3L516.9,287.6L516.5,288.1L516.5,290.2L517.9,291.6L517.8,295.3L518.8,296.8L517.7,302.2L518.0,303.5L517.1,304.2L517.7,309.1L515.8,311.9L514.5,311.8L513.6,310.7L512.4,311.1L513.2,314.0L512.5,314.1L511.7,316.3L511.7,319.3L512.7,321.1L512.0,322.5L513.6,324.7L513.9,328.3L512.7,328.7L512.9,330.3L512.1,329.6L510.6,329.8L511.0,331.9L509.9,331.9L509.9,334.5L508.8,333.5L507.9,335.5L507.0,332.8L503.6,330.7L503.2,333.9L501.6,334.7L501.6,332.8L500.8,331.3L501.7,331.4L501.8,330.5L500.0,321.8L499.9,318.2L499.0,317.6L498.5,314.4L496.9,313.4L497.3,310.8L496.6,309.7L496.4,306.8L497.6,306.7L495.8,301.6L495.0,296.1L494.2,296.1L493.7,297.6L493.4,296.4L492.3,295.8L490.2,297.7L488.4,295.8L487.9,296.9L488.7,301.4L488.0,301.7L488.1,302.4L486.1,303.0L484.4,305.4L485.9,310.0L484.6,310.5L484.7,311.4L483.5,312.3L482.0,312.4L481.4,313.4L479.9,312.0L478.8,308.5L479.2,308.0L477.2,305.7L476.5,307.9L477.3,310.6L475.9,309.8L474.7,305.0L475.3,304.1L474.7,304.3L473.9,301.2L472.9,300.5L473.1,299.8L472.0,298.5L471.9,297.2L472.8,297.7L473.0,296.8L471.9,296.8L472.0,295.6L473.2,295.7L474.0,293.5L473.5,291.5L474.4,291.6L475.0,289.9L476.5,290.4L476.4,287.5L480.8,288.3L481.8,287.6L482.4,284.7L482.9,286.3L484.4,286.8L484.0,284.4L485.5,285.2L486.2,284.9L486.1,285.7L487.2,286.9L488.0,284.0L487.6,282.4L488.4,282.0L489.2,282.8L488.6,281.4L491.3,281.7L492.1,280.5L492.6,280.6L492.4,278.3L493.9,278.4L494.5,274.9L495.3,273.6L494.0,270.0L495.4,269.6L497.5,271.1L499.5,270.5L499.3,268.9L497.9,268.5L498.0,267.1L493.9,265.7L493.5,265.3L493.9,265.2L490.5,263.6L484.2,263.9L484.1,264.7L483.2,264.2L481.8,265.0L481.1,264.6L481.3,263.9L478.4,264.8L474.2,263.2L465.9,264.3L464.2,263.6L463.3,264.3L461.9,264.1L461.8,263.4L457.3,264.6L455.0,263.5L450.7,262.8L447.5,261.0L444.9,261.3L444.5,259.3L445.8,254.1L444.4,249.7L445.9,246.8L444.6,246.8L445.6,246.0L444.8,245.4L444.5,245.9L444.3,244.7L443.9,245.2L444.1,244.7L443.6,244.8L444.0,243.7L443.0,242.1L441.7,242.0L442.1,241.8L441.6,240.3L440.7,240.6L441.0,242.0L440.2,241.6L439.8,242.1L440.6,243.0L439.9,243.4L440.6,243.2L441.0,244.2L440.1,244.2L439.5,246.3L438.8,246.3L438.8,245.5L436.5,245.4L436.6,244.8L436.4,244.6L435.0,245.5L432.9,244.2L433.2,243.5L432.4,242.9L430.9,242.6L430.6,240.4L429.7,239.4L429.8,238.6L430.2,239.3L430.5,238.5L429.4,238.5L429.5,236.8L427.6,236.5L427.3,235.7L426.8,235.4L425.7,236.6L426.0,237.7L426.8,237.6L426.7,238.3L426.9,237.8L427.4,237.9L427.6,239.2L428.9,239.1L428.7,240.3L426.8,240.3L425.6,239.2L424.8,239.6L425.2,240.5L424.4,240.5L423.4,238.8L420.8,239.8L420.9,239.0L421.2,239.4L421.7,239.2L421.0,238.5L422.5,238.5L422.5,237.9L421.6,238.2L421.1,237.2L421.6,237.0L420.0,236.0L419.9,235.2L418.7,235.5L417.1,233.6L416.1,233.6L415.4,231.8L414.0,235.0L414.4,235.7L414.8,234.8L417.1,235.4L417.9,237.7L416.6,237.3L414.3,239.4L414.4,240.7L410.8,242.3L410.4,243.9L410.9,244.0L410.9,245.1L410.0,245.3L408.9,247.5L409.4,249.7L410.3,250.6L412.7,249.9L412.6,250.4L415.4,252.9L416.5,253.0L416.3,254.5L417.4,254.8L418.2,256.5L419.7,256.3L421.5,257.3L421.7,256.7L422.9,256.7L422.8,256.1L423.8,256.2L424.4,259.7L426.2,261.0L427.9,261.1L427.9,261.9L426.8,262.1L426.9,263.1L426.4,263.1L426.6,263.8L426.1,264.1L424.5,263.0L423.7,264.0L421.8,263.2L418.8,263.9L416.2,263.1L416.5,266.9L415.4,269.0L414.1,269.1L413.9,270.6L412.8,270.0L412.4,270.5L411.8,268.6L410.0,269.2L410.8,270.9L408.6,272.9L407.3,275.1L410.1,278.6L414.0,281.5L416.3,281.5L418.0,282.3L418.6,283.4L418.9,282.7L421.5,283.0L422.3,283.7L422.5,286.6L421.5,287.2L422.4,288.7L422.1,290.0L422.7,289.7L423.0,290.3L422.3,290.3L422.2,291.9L420.9,292.8L419.0,293.0L419.5,293.9L418.6,294.7L419.1,295.2L418.6,297.7L419.3,297.8L419.1,298.7L420.4,298.5L420.6,299.7L422.4,301.4L423.6,301.0L423.5,302.2L422.8,302.1L422.5,303.2L422.9,303.9L422.2,304.2L422.5,305.2L421.5,305.3L421.9,306.4L423.4,307.2L423.8,306.4L426.5,307.5L427.2,307.1L427.6,307.3L425.0,309.8L425.2,311.9L424.5,311.8L424.8,313.3L425.5,313.1L425.8,314.7L427.0,315.5L425.9,317.4L426.9,318.8L426.2,319.7L426.9,320.5L426.4,321.8L427.6,323.8L427.4,327.0L428.2,327.6L427.6,327.8L429.1,329.8L429.2,330.9L429.7,330.7L428.5,331.9L428.4,333.2L429.3,334.2L429.0,335.6L427.8,335.5L428.1,334.7L427.6,335.3L428.0,336.4L427.4,336.5L428.3,337.2L427.7,338.4L429.7,342.2L428.9,342.8L428.1,341.7L428.2,343.1L426.8,342.6L426.6,341.6L426.0,342.4L425.4,341.7L425.3,339.9L424.8,339.1L424.2,339.3L425.0,339.5L424.6,342.7L423.8,342.3L424.0,341.2L423.6,341.8L422.0,341.3L421.5,337.3L422.1,334.7L422.7,334.9L423.1,333.9L422.7,332.5L421.2,332.7L422.3,333.5L421.9,334.1L421.1,333.7L420.8,333.7L420.3,332.5L419.9,333.8L419.4,333.5L419.8,335.7L419.0,334.7L419.8,335.9L419.2,336.6L418.9,336.2L418.6,338.3L418.5,336.9L418.0,337.4L417.4,336.9L417.8,335.3L416.6,336.5L417.2,337.7L416.4,338.3L417.0,338.9L416.4,342.8L416.0,342.9L416.2,342.5L415.8,341.8L416.1,340.8L415.9,340.4L415.6,341.9L416.1,342.6L415.3,343.2L415.0,341.4L415.4,340.4L414.7,340.1L415.3,340.5L414.7,341.2L414.2,340.4L413.5,340.1L413.2,340.7L412.8,340.1L413.5,341.4L413.0,343.0L413.5,343.5L412.2,343.9L411.6,342.7L412.0,342.2L411.9,341.6L411.2,341.2L411.7,340.8L411.7,339.4L410.4,335.1L411.8,332.5L411.4,330.9L410.9,329.9L407.6,329.2L407.6,329.7L409.9,330.1L411.1,331.9L408.2,333.9L406.6,337.4L405.5,338.6L404.6,338.2L404.8,339.1L403.1,340.9L393.6,343.5L394.4,344.1L390.5,344.0L389.3,345.0L388.5,344.4L388.9,345.2L387.4,345.7L387.9,345.9L384.8,348.8L383.2,351.6L383.1,353.3L386.1,360.3L386.0,361.1L384.3,360.8L383.9,361.3L386.6,361.4L386.7,362.7L385.5,362.6L385.1,362.7L386.3,362.8L385.9,363.1L388.1,362.5L381.9,367.3L381.1,366.6L381.8,367.3L381.4,368.1L381.3,367.8L380.8,367.8L381.3,367.9L381.2,369.2L380.6,369.4L382.3,370.1L381.9,371.2L379.9,371.9L381.0,371.9L382.5,370.8L380.1,372.7L376.8,374.4L377.5,374.2L374.8,378.4L374.0,379.2L373.9,378.6L372.6,378.7L373.7,379.5L356.7,385.2L356.4,385.5L357.7,385.0L352.6,387.7L347.3,392.2L346.4,391.9L347.3,392.3L343.9,394.8L343.7,394.4L341.4,398.0L340.4,398.0L340.4,398.9L341.3,398.1L336.5,405.2L331.3,410.9L332.4,410.5L327.9,414.9L327.1,415.0L327.8,415.1L327.7,415.9L324.1,418.0L323.5,417.6L323.8,418.1L318.3,420.8L316.4,422.4L316.0,422.1L315.7,423.5L313.9,424.9L314.0,424.6L314.0,424.5L313.9,424.4L313.0,427.0L309.0,431.8L296.4,438.6L290.3,444.0L289.2,446.3L289.2,447.6L291.3,448.1L291.4,448.7L291.4,446.1L290.9,445.1L291.5,445.7L291.6,446.9L291.4,448.9L291.0,450.7L289.5,451.3L291.0,451.2L290.9,451.8L291.5,451.1L291.1,450.9L291.6,451.0L290.4,453.8L289.3,451.7L290.2,454.0L289.3,454.6L290.3,454.6L284.6,457.2L285.0,457.0L284.8,456.7L283.2,458.2L283.3,457.3L283.0,458.3L278.2,460.2L278.4,459.2L278.2,458.9L278.1,460.2L274.7,459.3L274.6,459.2L274.9,459.3L275.0,458.9L274.8,458.8L269.0,460.5L267.6,463.1L266.6,467.6L266.1,467.1L266.3,467.8L263.4,470.9L264.1,472.3L263.1,472.0L263.8,472.4L263.0,472.8L263.0,472.5L262.7,472.3L262.2,473.4L261.4,472.4L261.9,473.3L260.0,473.6L260.1,472.5L259.6,472.7L259.1,471.2L259.0,470.2L259.6,471.9L259.5,470.5L258.8,469.9L256.9,469.4L253.7,470.2L248.4,474.3L247.7,477.1L246.9,478.0L247.4,478.0L247.2,478.8L245.0,482.0L243.9,487.5L244.6,493.4L246.8,498.1L245.8,498.7L247.0,498.5L246.4,503.8L245.8,505.9L245.1,505.7L245.8,505.9L245.6,509.8L248.2,516.1L247.8,519.1L249.8,525.1L249.6,523.6L249.7,523.7L250.1,527.1L249.7,528.3L249.4,527.9L249.2,531.4L248.4,533.2L248.1,537.8L247.7,536.8L247.7,538.1L248.2,538.3L246.2,545.3L245.7,546.0L245.3,545.5L245.7,546.1L242.4,550.3L243.2,549.8L240.4,554.7L238.0,562.8L238.4,562.2L238.1,566.9L238.5,566.6L239.5,569.7L238.3,569.1L238.1,569.3L239.7,569.9L240.0,573.3L239.9,581.3L239.4,581.7L239.9,581.5L240.5,592.9L238.7,593.8L238.8,593.1L236.0,592.1L236.0,592.7L235.6,591.7L234.4,592.9L233.9,592.6L234.9,592.1L233.6,592.1L233.6,592.6L231.9,592.1L232.5,592.5L232.1,592.7L233.2,592.8L230.5,592.7L228.5,594.0L227.2,596.6L227.9,598.9L222.3,606.2L220.4,611.2L222.4,614.3L221.6,614.4L226.3,615.7L219.6,616.4L215.6,617.8L215.5,618.6L213.9,619.1L212.0,618.8L207.4,621.6L205.4,624.5L205.3,627.3L205.2,627.4L204.6,627.2L204.5,627.2L205.2,627.5L206.0,626.7L204.2,629.9L204.7,630.9L204.3,631.0L204.3,631.2L204.8,631.1L204.6,633.1L202.8,635.6L203.4,635.8L197.9,638.8L196.7,640.2L193.4,641.1L192.7,642.5L187.9,641.4L181.6,636.3L174.0,625.8L172.1,624.2L172.0,623.5L172.5,623.9L173.2,623.4L172.6,623.6L173.2,622.6L174.5,623.0L173.8,622.4L174.5,622.1L172.9,622.1L171.9,623.4L170.3,618.9L170.9,619.4L171.0,618.2L170.6,618.8L169.7,616.4L170.3,618.8L168.2,613.9L165.7,600.7L166.8,601.0L166.4,599.1L165.6,599.4L165.8,600.4L164.4,596.7L164.3,595.8L165.1,595.5L164.1,595.7L161.6,588.1L162.2,588.2L162.2,587.8L161.4,588.1L159.2,582.6L159.9,582.0L160.0,581.7L159.2,582.2L159.2,581.9L159.0,581.5L159.1,582.0L159.1,582.4L157.3,575.0L158.2,574.9L156.9,574.2L157.3,573.7L156.8,574.1L156.4,572.7L156.8,572.5L156.3,572.6L155.4,570.4L155.9,569.7L155.4,570.0L154.5,567.9L153.1,567.1L151.5,561.9L150.5,561.4L150.3,560.4L149.7,560.6L149.9,560.4L149.8,559.9L149.7,560.5L147.6,558.6L146.5,556.8L147.4,557.0L146.8,556.2L146.1,555.6L146.3,556.6L145.1,555.1L144.5,555.4L143.0,550.8L136.8,537.0L137.7,537.1L136.9,536.8L136.7,535.6L136.5,535.4L136.9,536.8L136.7,536.7L135.8,531.4L134.1,525.8L134.5,526.0L134.1,525.7L134.0,523.6L134.3,524.3L134.2,523.8L134.5,523.8L134.6,523.7L134.6,523.4L134.0,523.2L133.5,519.4L133.8,520.0L133.8,519.4L134.6,519.3L133.8,519.0L133.7,518.3L133.6,519.3L133.2,518.7L131.9,513.1L130.3,511.6L130.1,510.7L130.4,510.7L130.6,510.8L130.7,510.8L130.2,510.3L130.1,510.7L128.6,505.1L130.4,505.9L128.9,505.2L128.6,504.4L128.5,504.9L128.2,502.1L127.7,502.0L127.0,500.2L127.7,499.3L127.4,498.8L127.1,499.8L126.2,499.8L125.8,498.1L127.0,497.9L125.8,498.1L125.3,497.4L125.9,497.1L125.0,495.7L125.5,495.6L125.6,495.5L124.6,494.8L124.0,495.5L122.2,494.2L121.7,493.5L122.3,493.6L122.4,492.7L123.1,493.2L123.2,492.3L122.2,492.7L121.8,491.5L120.7,491.0L120.9,489.5L118.0,487.3L118.9,486.1L118.9,485.6L117.7,481.9L115.4,480.1L117.3,480.4L117.5,479.7L115.5,479.0L116.2,478.0L115.1,478.3L114.4,476.1L115.5,474.7L114.4,475.5L113.5,473.3L114.0,473.0L112.7,472.7L113.2,472.5L113.0,471.2L112.4,471.1L112.2,469.8L111.6,468.7L109.8,468.4L108.7,465.8L108.7,462.3L108.1,462.6L107.8,461.0L108.2,460.7L107.7,460.9L107.2,459.6L108.1,458.8L107.0,459.1L106.8,458.6L108.9,457.8L106.9,458.3L106.6,457.2L106.8,457.3L107.3,457.1L106.5,457.2L105.8,455.7L106.2,454.6L106.8,455.6L106.5,455.6L106.5,455.9L106.7,456.4L106.7,455.8L108.4,455.9L106.7,455.4L106.5,454.7L107.5,455.0L107.7,454.7L106.7,454.8L105.8,453.7L106.6,453.9L107.0,453.1L107.1,453.7L107.5,454.0L107.5,453.4L107.3,452.9L106.1,453.3L106.4,451.7L105.6,450.9L106.4,448.7L105.4,449.0L105.2,447.5L105.8,447.4L105.0,447.3L105.1,445.9L105.4,445.3L105.6,445.8L106.1,446.1L106.1,445.6L105.7,445.7L105.7,445.4L104.9,445.2L104.6,443.8L105.2,444.9L105.3,444.1L105.8,444.2L106.0,444.0L105.1,444.0L105.8,443.0L105.1,443.1L104.4,440.0L103.2,438.3L104.7,439.1L104.6,438.6L105.4,438.6L105.4,438.4L104.2,438.4L103.7,436.4L102.8,436.0L103.7,435.3L103.2,435.1L103.2,433.5L102.2,432.5L103.7,431.8L102.8,432.0L102.1,431.4L101.7,429.8L102.1,429.1L101.1,426.4L101.9,426.4L101.2,426.3L101.0,425.1L100.4,424.9L101.2,424.0L99.9,423.8L101.2,422.9L99.7,422.9L99.4,422.3L99.9,422.2L100.1,421.6L99.7,422.1L99.1,421.6L99.1,418.5L97.9,417.9L98.0,416.5L98.6,416.5L98.8,417.3L100.8,417.9L100.5,418.5L100.5,418.7L101.4,419.6L100.6,418.5L100.9,417.5L100.2,416.2L101.0,416.1L101.1,415.7L100.2,416.0L100.1,416.2L100.4,416.8L99.9,416.9L97.7,415.0L97.4,410.8L98.6,410.9L98.8,411.7L99.4,412.5L99.4,412.4L98.6,410.8L97.7,410.7L96.4,407.4L96.6,405.0L97.5,405.2L98.0,404.4L99.2,405.5L98.9,406.1L99.3,406.7L99.6,406.9L99.3,405.5L98.9,405.0L99.6,405.0L99.0,404.8L99.1,403.6L97.8,403.9L97.4,402.9L98.2,403.0L98.3,401.8L99.0,401.8L98.4,401.3L99.2,401.3L100.7,400.1L99.3,400.5L99.0,396.4L97.9,398.6L98.4,399.8L97.5,400.6L96.5,400.4L96.1,402.2L95.3,402.9L95.7,402.0L95.0,401.7L96.0,399.6L95.3,397.4L95.8,397.0L95.8,396.6L95.2,397.2L95.1,397.7L94.8,397.2L96.0,395.0L94.8,396.3L94.9,393.8L97.5,394.2L96.3,392.8L95.5,393.4L94.7,392.9L94.0,390.4L97.0,389.0L96.1,388.6L94.8,389.4L94.9,389.0L93.8,388.9L93.5,387.5L94.1,387.3L93.0,384.5L93.3,384.5L93.4,384.1L93.0,384.2L93.1,382.8L92.2,382.1L93.0,381.5L92.4,379.9L93.4,379.1L93.6,379.2L93.9,379.7L94.1,379.7L93.3,376.9L94.1,374.0L94.8,373.8L94.1,373.9L94.2,372.0L95.9,370.2L95.8,368.6L97.2,366.7L97.0,364.6L97.5,364.4L97.0,364.3L96.1,362.0L96.8,362.2L97.9,361.6L96.3,361.8L96.3,360.2L95.7,360.9L94.8,358.1L95.7,358.2L95.7,357.4L96.5,357.5L95.9,357.2L96.2,356.9L94.3,357.9L93.8,356.3L93.7,355.1L96.2,355.6L95.1,355.2L95.8,354.3L94.7,354.9L93.3,354.4L93.3,353.4L94.1,353.1L95.0,352.3L93.8,353.1L92.7,352.8L91.9,354.5L91.9,351.7L92.4,351.3L93.0,352.0L94.0,351.9L91.9,351.1L92.0,350.4L91.4,350.4L91.9,349.7L91.0,349.7L91.8,349.2L91.6,348.7L92.2,349.0L92.9,348.4L92.3,348.6L92.0,347.7L93.1,346.1L93.8,346.0L93.8,346.4L93.9,346.7L94.4,346.4L93.7,345.7L92.0,346.4L92.7,345.2L95.6,342.8L95.9,341.6L97.8,341.3L94.9,341.6L93.9,341.0L89.8,341.6L89.6,340.6L91.5,336.3L92.1,335.3L93.4,335.6L94.0,335.2L94.2,334.8L92.1,334.9L89.8,336.5L89.2,334.7L90.8,329.6L92.0,329.4L94.4,330.3L95.6,328.5L96.7,329.1L97.5,328.3L96.0,327.9L94.1,329.1L89.7,327.4L87.6,329.6L86.6,326.7L86.1,327.9L85.5,327.3L85.6,328.7L85.2,329.0L85.1,328.9L85.1,328.9L85.1,328.8L85.0,328.7L84.6,328.7L84.9,331.9L83.6,333.9L82.5,333.7L83.6,334.2L83.8,335.8L83.5,335.4L83.1,335.2L82.1,335.1L83.9,336.1L83.9,338.4L83.2,337.3L82.2,338.4L83.2,338.7L83.6,340.6L84.5,341.0L85.1,342.4L83.6,346.3L81.0,349.6L80.9,349.4L80.6,349.3L81.1,351.9L79.0,353.3L76.7,353.8L74.5,355.2L74.2,354.8L74.3,355.3L74.7,355.3L74.8,355.5L74.2,355.4L73.9,354.8L73.5,355.5L74.3,355.6L74.0,355.8L68.8,357.3L67.3,359.2L65.7,359.1L66.2,359.5L60.8,361.6L61.3,361.7L60.1,361.7L60.0,361.4L59.7,362.2L57.7,362.3L58.2,362.7L57.8,362.9L56.2,363.0L55.7,362.3L54.6,363.2L47.0,359.7L46.4,358.7L45.2,358.5L40.9,355.1L33.1,346.2L33.8,346.4L33.7,346.1L33.1,346.2L25.2,338.5L25.3,337.4L24.5,337.8L22.5,336.1L16.7,329.4L15.9,327.4L16.8,325.1L18.6,323.6L17.9,325.5L21.1,324.9L20.4,327.3L21.9,328.5L23.8,327.7L24.0,326.9L27.0,326.8L27.9,326.0L27.7,324.8L28.5,325.3L28.5,326.5L29.3,326.1L28.9,326.6L29.0,327.0L29.4,326.4L29.8,326.9L30.0,326.1L30.9,327.0L30.5,326.3L32.1,323.7L32.4,324.7L33.8,325.4L34.3,324.2L35.6,323.9L36.1,324.5L35.8,323.3L37.4,322.1L40.1,322.0L39.9,322.7L40.4,321.9L41.3,322.2L41.7,321.3L42.1,321.5L41.8,320.9L43.0,319.1L43.2,319.3L43.5,319.2L43.0,318.3L44.2,317.4L44.9,314.6L46.9,312.7L45.8,312.5L45.7,313.5L44.9,313.7L43.6,313.3L42.5,312.5L42.2,310.8L42.3,313.1L40.7,313.2L40.2,312.9L40.4,312.1L39.9,312.8L40.6,313.5L39.8,314.1L37.8,313.8L35.6,314.9L35.6,313.9L35.4,314.0L35.2,315.0L33.3,315.1L33.3,315.7L32.1,316.0L31.9,317.7L31.2,317.3L31.8,317.8L30.8,317.1L30.8,317.6L29.6,317.0L29.8,317.4L29.0,317.4L28.9,316.5L26.5,317.0L24.4,316.1L24.8,315.2L24.4,315.5L24.6,314.7L24.3,315.0L24.4,316.1L23.4,315.8L23.8,315.7L23.9,315.6L23.8,315.5L21.9,315.7L21.8,314.8L21.9,315.6L21.2,315.7L19.7,314.7L20.1,314.3L18.6,313.9L18.7,313.1L18.5,313.9L17.4,313.2L17.5,312.4L17.0,313.1L16.8,312.2L16.4,312.7L12.2,310.3L9.6,308.3L11.4,309.3L8.6,307.0L8.9,306.7L9.4,307.3L9.6,307.2L9.1,306.7L10.3,306.0L9.6,305.5L10.6,305.4L9.7,305.3L9.5,304.4L9.2,303.9L9.4,304.8L8.5,304.4L8.3,303.8L9.0,303.9L6.9,302.0L7.1,301.1L5.9,301.4L6.6,300.6L6.0,300.6L6.3,299.8L5.4,300.8L5.4,299.7L7.9,296.2L13.3,292.6L12.5,293.0L12.5,292.8L12.3,292.5L12.0,293.3L10.2,293.0L10.7,293.2L8.6,294.0L7.6,295.4L7.4,294.9L7.3,294.7L7.2,294.8L7.2,295.5L6.2,294.9L6.5,295.6L5.6,295.7L6.0,294.8L5.4,293.9L4.9,297.9L4.3,298.2L4.7,298.6L3.9,299.1L2.1,299.7L2.6,298.8L2.2,298.2L1.9,299.5L0.2,298.4L3.8,295.9L3.2,295.2L3.4,295.8L2.2,296.6L2.1,295.7L1.7,297.2L0.6,295.9L1.1,295.2L0.9,293.6L2.0,293.5L2.4,291.7L3.5,291.8L4.0,290.5L4.2,291.2L4.5,290.5L12.1,290.5L12.4,283.3L13.3,283.0L14.4,285.2L16.1,283.2L17.3,285.0L19.1,283.8L21.2,284.7L23.6,283.7L27.3,284.0L29.4,283.4L32.2,286.1L38.2,286.1L40.0,283.4L49.2,280.6L50.1,280.9L49.3,282.1L49.4,284.3L52.4,285.1L56.3,284.2L55.7,283.4L57.2,282.2L59.1,282.1L60.7,281.0L60.4,280.3L58.2,280.1L58.0,276.7L60.2,274.7L57.0,269.1L56.0,264.5L51.4,259.0L51.3,252.2L45.7,252.8L43.2,252.0L39.8,247.0L39.4,243.8L41.3,240.1L41.3,233.4L38.9,232.3L34.1,232.6L27.7,229.2L27.1,227.8L27.7,223.3L29.2,219.4L38.2,211.0L40.4,205.6L45.4,201.1L48.1,200.5L49.8,201.1L51.6,203.1L51.8,205.2L52.9,207.1L55.6,207.9L62.5,205.0L66.1,204.2L71.9,204.1L76.7,202.2L77.3,198.7L83.0,192.6L84.9,186.5L86.8,184.3L98.2,178.6L105.1,166.6L107.4,158.3L115.8,155.6L119.3,152.7L118.9,151.0L117.3,149.1L119.3,147.3L118.3,147.4L118.5,146.2L119.1,147.0L120.1,145.3L121.3,145.5L121.8,143.5L123.8,142.4L124.6,141.0L125.7,140.8L125.2,139.9L126.0,139.8L126.4,138.3L127.7,138.0L127.3,137.3L128.5,137.0L128.4,136.3L131.0,135.1L131.5,133.7L132.1,134.1L134.1,133.3L134.0,132.1L132.2,132.0L132.3,132.7L131.5,133.1L130.3,132.0L131.1,126.9L132.2,125.6L133.3,125.5L132.9,124.2L132.3,123.9L131.9,124.0L131.6,123.9L132.5,122.3L129.8,119.1L131.3,118.2L132.3,115.2L136.6,113.7L137.9,111.6L140.6,112.0L142.9,111.0L143.9,111.3L144.5,110.1L145.3,110.8L147.0,108.8L146.8,108.2L148.0,107.8L148.2,106.9L146.9,106.2L146.9,105.2L144.3,103.9L144.3,103.4L143.1,103.8L142.4,102.2L140.9,101.8L140.7,102.5L139.3,102.9L137.8,101.9L133.8,101.9L134.0,101.0L132.9,99.2L134.1,98.2L133.2,96.7L134.3,94.2L132.8,94.9L133.3,95.4L132.9,96.2L130.4,96.3L129.0,95.0L127.4,95.8L126.8,94.9L119.8,91.7L118.3,89.9L116.0,90.4L112.3,88.6L113.0,86.0L112.2,85.3L111.1,82.3L112.2,80.6L111.9,79.4L112.3,79.0L111.0,76.7L111.6,75.2L110.9,73.0L111.5,70.9L109.6,68.1L109.3,62.3L107.5,60.2L108.6,55.9L110.9,55.5L112.8,56.1L113.7,54.2L112.9,53.7L114.2,51.6L116.5,50.5L118.3,50.6L120.7,48.8L121.1,46.6L122.1,46.0L121.4,45.3L121.6,44.6L122.5,43.8L122.1,43.0L120.5,43.1L119.9,42.3L119.0,42.7L118.3,41.7L115.9,41.0L114.7,41.5L113.5,38.7L114.2,37.1L115.6,36.5L115.4,34.8L107.6,34.7L106.1,31.7L104.2,31.8L101.9,30.4L101.6,29.6L103.4,29.0L103.0,27.4L101.9,27.7L101.2,27.0L99.8,27.7L99.3,27.3L97.3,27.8L97.0,27.0L95.6,26.7L94.9,27.6L92.8,28.2L90.4,27.5L89.2,26.4L90.4,24.0L89.5,22.5L90.0,19.1L91.0,18.3L92.9,18.2L96.2,15.9L96.7,14.2L98.6,13.7L100.8,10.8L100.6,8.8L107.0,7.5L111.7,8.5L117.0,8.2L116.5,6.5L113.6,5.3L112.6,4.0L113.0,3.8L116.6,4.2L120.7,5.8L122.5,5.3L122.9,3.9L125.5,4.0L128.5,2.0L130.5,2.0L131.4,2.8L131.6,1.3L134.0,0.0L134.9,1.3L137.1,0.7L138.3,3.4L139.1,3.3L139.0,2.3L143.3,1.4L145.3,2.7L148.9,3.0L148.4,3.7L149.2,4.9L149.1,6.9L149.8,8.1L151.3,8.0L151.4,7.0L155.4,7.6L159.7,10.8L161.4,14.5L163.9,14.9L165.8,17.2L168.8,17.4L170.5,19.4L175.6,20.7L176.9,23.4L176.9,26.2L178.1,27.4L181.6,28.2L183.2,30.0L185.7,30.7L188.5,30.5L190.0,32.2L191.0,32.0L192.1,35.7ZM500.4,580.0L501.3,580.9L501.5,582.3L500.9,582.2L502.0,583.0L502.0,585.0L500.5,586.7L501.1,587.2L500.0,588.6L498.2,587.8L497.2,588.1L497.8,585.9L497.2,585.3L497.2,582.3L499.6,580.1L499.9,580.6L500.4,580.0ZM503.7,550.2L503.8,551.9L504.9,551.8L504.5,553.3L504.6,554.3L504.4,554.3L504.3,554.5L503.9,554.5L504.3,554.5L504.6,554.4L504.6,554.2L505.6,554.4L504.5,554.9L505.1,555.5L504.3,556.0L504.1,557.2L504.4,557.9L504.7,557.1L505.5,557.0L505.7,557.8L504.9,562.2L503.8,562.2L504.0,562.9L503.1,563.3L503.7,564.0L504.2,562.7L504.9,563.1L504.0,567.2L502.7,566.3L502.7,565.1L502.1,565.3L501.9,564.1L502.5,564.1L502.6,563.7L501.8,563.6L501.7,561.9L501.0,562.4L500.7,559.0L500.2,559.5L500.0,559.0L501.0,556.9L501.9,558.9L502.2,553.3L503.0,550.9L503.2,551.7L503.7,550.2ZM508.0,535.4L509.0,537.7L508.6,538.4L509.6,539.9L508.7,541.9L509.6,543.7L509.3,544.7L508.4,545.3L509.2,545.2L508.2,546.6L507.9,545.4L506.7,545.1L507.9,546.3L507.5,546.5L505.9,545.4L507.7,548.4L505.3,548.6L504.6,549.0L503.8,548.3L503.9,542.3L503.5,542.0L504.8,540.8L505.5,541.5L505.6,540.0L504.5,540.7L504.7,539.5L504.3,537.3L505.4,537.3L505.7,535.9L507.1,536.2L508.0,535.4ZM527.4,660.9L528.1,661.7L528.2,664.3L529.5,666.1L528.8,666.3L529.4,667.1L528.5,668.3L528.6,670.4L527.6,670.3L527.1,671.7L526.3,668.8L524.8,666.3L523.5,665.8L523.3,663.4L523.9,662.1L527.4,660.9ZM510.6,520.7L510.6,523.9L510.1,523.9L511.2,524.3L511.0,525.1L511.8,526.2L511.3,526.6L510.8,525.6L509.7,526.2L509.3,525.4L509.0,525.8L509.7,527.0L510.2,526.4L510.2,527.4L511.3,527.6L510.6,532.1L509.2,533.2L508.8,531.3L508.6,532.3L507.7,531.4L508.2,532.1L507.5,532.5L508.2,532.5L508.0,533.5L508.7,534.1L508.0,534.6L507.9,533.6L507.0,534.8L507.3,536.0L505.9,535.7L505.7,534.0L506.4,533.2L505.6,533.1L505.7,531.4L505.9,531.8L506.1,531.8L506.0,530.7L506.9,530.4L506.0,530.0L506.5,529.7L506.4,528.2L507.0,528.2L506.3,526.6L506.7,525.2L507.5,524.9L506.8,524.5L507.5,524.5L507.3,523.1L508.5,522.5L508.3,521.6L509.7,521.7L509.8,520.9L510.2,521.4L510.6,520.7Z", "cities": {"Delhi": [185.7, 187.8], "Mumbai": [96.8, 398.8], "Kolkata": [414.6, 321.6], "Hyderabad": [212.0, 436.2], "Jaipur": [156.6, 225.5], "Lucknow": [262.5, 226.8], "Bengaluru": [193.5, 534.1], "Chennai": [248.5, 531.6], "Ahmedabad": [90.4, 311.6], "Amritsar": [137.7, 121.0], "Kochi": [166.4, 601.4], "Guwahati": [484.0, 242.5], "Pune": [116.9, 411.2], "Varanasi": [304.0, 260.7]}};
+const AD = { hyd: 'i/l24.webp', kol: 'i/l28.webp', del: 'i/l02.webp', mum: 'i/l35.webp' };
+const MK = { hyd: 'i/l33.webp', kol: 'i/l22.webp', del: 'i/l45.webp', mum: 'i/l03.webp' };
+const FACE = { hyd: 'i/l19.webp', kol: 'i/l47.webp', del: 'i/l05.webp', mum: 'i/l01.webp' };
+const BACK = { hyd: 'i/l41.webp', kol: 'i/l15.webp', del: 'i/l48.webp', mum: 'i/l18.webp' };
+const DIE = { hyd: 'i/l07.webp', kol: 'i/l26.webp', del: 'i/l20.webp', mum: 'i/l21.webp' };
+const LOGOS = { fabelle: 'i/l49.webp', ferrero: 'i/l09.webp', temptations: 'i/l27.webp', dairymilk: 'i/l17.webp', amul: 'i/l44.webp' };
+const CITY = [
+  { k: 'kol', city: 'Kolkata', fl: 'Victorian Crisper', col: '#d96800', lm: 'Victoria Memorial', d: 'Pure milk chocolate topped with light, crispy bits, with the warmth of Kolkata’s heritage and its sweet traditions.', m: 'Where culture breathes', f: 'Kolkata’s National Library is the largest library in India: this city doesn’t just live stories, it collects them.' },
+  { k: 'hyd', city: 'Hyderabad', fl: 'Deccan Delight', col: '#015c55', lm: 'Charminar', d: 'Pure milk chocolate scattered with tangy berries, made for a true Hyderabadi indulgence.', m: 'Nawaabi calm, modern spark', f: 'Hyderabad runs some of India’s biggest tech campuses and still keeps Irani cafés older than the internet.' },
+  { k: 'del', city: 'Delhi', fl: 'Connaught Crunch', col: '#fee9b2', ink: '#6b5c33', lm: 'Red Fort', d: 'Pure milk chocolate with a royal crunch of dry fruits, inspired by the lively streets of Delhi.', m: 'Bold heart, big stories', f: 'The Delhi Metro is one of the world’s largest, carrying more people daily than entire cities.' },
+  { k: 'mum', city: 'Mumbai', fl: 'Marine Salt Caramel', col: '#2a4853', lm: 'Gateway of India', d: 'Pure milk chocolate with salted caramel pieces on top: salty and sweet, like the spirit of Bombay.', m: 'The city that never stops', f: 'Mumbai’s local trains move more people every day than the whole population of Switzerland.' }];
+const PAL = ['#d96800', '#015c55', '#2a4853', '#6b5c33', '#4a2c1d', '#b04b36'];
+
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const el = (t, c, p, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; if (p) p.appendChild(e); return e; };
+const NS = 'http://www.w3.org/2000/svg';
+const svgEl = (t, a, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
+const ic = (k, cls = 'tile') => `<div class="${cls}"><svg viewBox="0 0 100 100"><use href="#ic-${k}"/></svg></div>`;
+
+/* ---------- hand-drawn icon family ---------- */
+const BG = '#6b3a22';
+const AV = {
+  riya: `<circle cx="60" cy="60" r="56" fill="rgba(255,255,255,.14)"/><path d="M84 18a16 16 0 1 0 10 26 13 13 0 1 1-10-26z" fill="#fbe7b5" opacity=".8"/>
+    <circle cx="60" cy="22" r="11" fill="#2b1c14"/><path d="M36 58q-2-30 24-32 26 2 24 32l-4 18H40z" fill="#2b1c14"/>
+    <rect x="53" y="70" width="14" height="14" fill="#b97a55"/><ellipse cx="60" cy="54" rx="19" ry="22" fill="#c98a62"/>
+    <path d="M41 50q4-20 22-20 16 2 17 20-12-10-26-8-8 2-13 8z" fill="#2b1c14"/>
+    <circle cx="53" cy="55" r="2" fill="#2b1c14"/><circle cx="67" cy="55" r="2" fill="#2b1c14"/><path d="M54 65q6 5 12 0" stroke="#7a3b22" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <circle cx="47" cy="61" r="3" fill="#e0866a" opacity=".5"/><circle cx="73" cy="61" r="3" fill="#e0866a" opacity=".5"/>
+    <path d="M18 120q2-38 42-38t42 38z" fill="#fbe7b5"/><path d="M48 84q12 12 24 0" stroke="#d9b48c" stroke-width="3" fill="none"/><path d="M54 92v12M66 92v12" stroke="#d9b48c" stroke-width="2"/>
+    <rect x="70" y="92" width="14" height="22" rx="3" fill="#2b1c14"/><rect x="72" y="95" width="10" height="15" fill="#ffd27a"/><path d="M60 120q8-16 20-18" stroke="#c98a62" stroke-width="7" fill="none" stroke-linecap="round"/>`,
+  arnab: `<circle cx="60" cy="60" r="56" fill="rgba(255,255,255,.14)"/>
+    <rect x="52" y="70" width="16" height="14" fill="#a86b45"/><ellipse cx="60" cy="52" rx="20" ry="23" fill="#b8794f"/>
+    <path d="M39 46q2-22 22-22 20 0 21 20-6-8-20-8-14 0-23 10z" fill="#2b1c14"/>
+    <path d="M41 58q2 20 19 22 17-2 19-22-4 10-19 10t-19-10z" fill="#2b1c14"/><path d="M53 70q7 3 14 0" stroke="#b8794f" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <g fill="none" stroke="#2b1c14" stroke-width="2"><circle cx="52" cy="53" r="6"/><circle cx="68" cy="53" r="6"/><path d="M58 53h4M46 52l-6-2M74 52l6-2"/></g>
+    <circle cx="52" cy="53" r="1.8" fill="#2b1c14"/><circle cx="68" cy="53" r="1.8" fill="#2b1c14"/>
+    <path d="M18 120q2-38 42-38t42 38z" fill="#d9ecea"/><path d="M54 84l6 12 6-12" fill="#b8794f"/><path d="M60 96v24" stroke="#9fc4c0" stroke-width="2"/>
+    <path d="M34 92q-4 14-2 28M86 92q4 14 2 28" stroke="#4a2c1d" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <rect x="20" y="100" width="24" height="16" rx="3" fill="#fbe7b5"/><path d="M20 106h24M32 100v16" stroke="#d96800" stroke-width="2"/>`,
+  karan: `<circle cx="60" cy="60" r="56" fill="rgba(255,255,255,.14)"/>
+    <rect x="52" y="70" width="16" height="14" fill="#b07048"/><ellipse cx="60" cy="52" rx="20" ry="23" fill="#c08158"/>
+    <path d="M39 48q-2-26 24-26 22 2 19 24-4-12-16-12-6 6-16 6-7 0-11 8z" fill="#2b1c14"/>
+    <circle cx="53" cy="54" r="2" fill="#2b1c14"/><circle cx="67" cy="54" r="2" fill="#2b1c14"/><path d="M50 49h7M63 49h7" stroke="#2b1c14" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M50 64q10-6 20 0q-4 3-10 2-6 1-10-2z" fill="#2b1c14"/><path d="M55 70q5 3 10 0" stroke="#7a3b22" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M18 120q2-38 42-38t42 38z" fill="#1c2f38"/><path d="M50 84l10 18 10-18z" fill="#fbf6ee"/><path d="M57 90l3 20 3-20-3-3z" fill="#d96800"/>
+    <path d="M50 84l-6 20 12-4zM70 84l6 20-12-4z" fill="#2a4853"/>
+    <rect x="76" y="94" width="28" height="22" rx="2" fill="#d96800"/><rect x="88" y="94" width="4" height="22" fill="#fbe7b5"/><path d="M90 94q-8-10-12-4t12 4q8-10 12-4t-12 4z" fill="#fbe7b5"/>`
+};
+const IC = {
+  kamal: `<path d="M50 18c11 13 13 33 0 52-13-19-11-39 0-52z"/><path d="M50 70c-4-20-14-34-30-38 0 18 12 32 30 38z"/><path d="M50 70c4-20 14-34 30-38 0 18-12 32-30 38z"/><path d="M50 72c-12-8-26-10-38-4 10 8 24 9 38 4z"/><path d="M50 72c12-8 26-10 38-4-10 8-24 9-38 4z"/><path d="M18 82c10-5 20 4 32 0s22-5 32 0" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><g style="stroke:var(--icd,#6b3a22)" stroke-width="1.6" fill="none" stroke-linecap="round"><path d="M50 30v34M44 40c2 8 4 16 6 24M56 40c-2 8-4 16-6 24"/><path d="M28 42c6 8 14 16 20 24M72 42c-6 8-14 16-20 24"/></g>`,
+  kulhad: `<path d="M26 44h48l-6 38q-18 8-36 0z"/><ellipse cx="50" cy="44" rx="24" ry="5"/><g style="stroke:var(--icd,#6b3a22)" stroke-width="1.6" fill="none"><path d="M29 56h42M31 68h38"/><ellipse cx="50" cy="44" rx="20" ry="3"/></g><path d="M42 34c-6-6 4-10-2-18M52 34c-6-6 4-10-2-18M62 34c-6-6 4-10-2-18" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/>`,
+  cocoa: `<path d="M50 12c18 6 26 28 22 48-4 18-14 28-22 28s-18-10-22-28c-4-20 4-42 22-48z" transform="rotate(-24 50 50)"/><g style="stroke:var(--icd,#6b3a22)" stroke-width="2" fill="none" stroke-linecap="round" transform="rotate(-24 50 50)"><path d="M50 16v70M40 20c-6 20-6 44 2 64M60 20c6 20 6 44-2 64"/></g>`,
+  jharokha: `<path fill-rule="evenodd" d="M26 86V40q0-26 24-28 24 2 24 28v46zM34 80V42q0-18 16-20 16 2 16 20v38z"/><path d="M20 86h60v6H20z"/><path d="M30 92l6 6h28l6-6z"/><path d="M44 12q6-8 12 0z"/>`,
+  gumbad: `<path d="M24 66q0-34 26-40 26 6 26 40z"/><path d="M48 26V14h4v12z"/><circle cx="50" cy="11" r="4"/><path d="M18 66h64v6H18zM22 72h56v18H22z"/><path d="M44 90V80q6-6 12 0v10z" style="fill:var(--icd,#6b3a22)"/><g style="stroke:var(--icd,#6b3a22)" stroke-width="1.6" fill="none"><path d="M50 30v34M38 36q-4 14-4 28M62 36q4 14 4 28"/></g>`,
+  patang: `<path d="M50 10l26 32-26 34-26-34z"/><g style="stroke:var(--icd,#6b3a22)" stroke-width="2" fill="none"><path d="M50 10v66M24 42q26-8 52 0"/></g><path d="M50 76q8 8 0 14t2 10" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><path d="M44 82l6 4-6 4zM56 82l-6 4 6 4z"/>`,
+  samundar: `<g fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"><path d="M14 34q9-9 18 0t18 0 18 0 18 0"/><path d="M14 54q9-9 18 0t18 0 18 0 18 0"/><path d="M14 74q9-9 18 0t18 0 18 0 18 0"/></g>`,
+  chitthi: `<path d="M14 28h72v50H14z"/><path d="M14 28l36 28 36-28" fill="none" style="stroke:var(--icd,#6b3a22)" stroke-width="2.4" stroke-linejoin="round"/><path d="M50 72c-8-6-12-10-12-14a5 5 0 0 1 12-2 5 5 0 0 1 12 2c0 4-4 8-12 14z" style="fill:var(--icd,#6b3a22)"/>`,
+  pin: `<path d="M50 92S22 62 22 40a28 28 0 0 1 56 0c0 22-28 52-28 52z"/><path d="M38 52v-6q0-12 12-15 12 3 12 15v6z" style="fill:var(--icd,#6b3a22)"/><path d="M48 31v-6h4v6z" style="fill:var(--icd,#6b3a22)"/>`,
+  bar: `<path d="M24 14h52v72H38l-14-14z"/><g style="stroke:var(--icd,#6b3a22)" stroke-width="2" fill="none"><path d="M24 38h52M24 62h52M50 14v72"/><path d="M38 86V72H24"/></g><path d="M80 18l6-6M84 28l8-2" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>`,
+  gift: `<path d="M18 44h64v42H18z"/><path d="M14 30h72v14H14z"/><path d="M46 30h8v56h-8z" style="fill:var(--icd,#6b3a22)"/><path d="M50 30c-10-14-26-14-24-4s24 4 24 4zm0 0c10-14 26-14 24-4s-24 4-24 4z"/>`,
+  coin: `<circle cx="50" cy="50" r="36"/><circle cx="50" cy="50" r="28" fill="none" style="stroke:var(--icd,#6b3a22)" stroke-width="2"/><path d="M38 34h24M38 44h24M42 34c14 0 14 20 0 20l18 18" fill="none" style="stroke:var(--icd,#6b3a22)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`,
+  shop: `<path d="M14 30l8-14h56l8 14z"/><path d="M14 30q6 10 12 0 6 10 12 0 6 10 12 0 6 10 12 0 6 10 12 0 6 10 12 0z"/><path d="M20 46h60v42H20z"/><path d="M40 88V62h20v26z" style="fill:var(--icd,#6b3a22)"/>`,
+  moon: `<path d="M62 14a38 38 0 1 0 24 58A30 30 0 1 1 62 14z"/><path d="M30 18l2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.5z"/>`,
+  people: `<circle cx="36" cy="34" r="12"/><circle cx="67" cy="38" r="10"/><path d="M14 84c0-16 10-26 22-26s22 10 22 26z"/><path d="M50 84c2-14 8-22 17-22s17 8 17 22z"/>`,
+  chart: `<path d="M14 86h72v5H14z"/><path d="M20 84V62h12v22zM40 84V48h12v36zM60 84V34h12v50z"/><path d="M16 46l22-16 14 8 28-22" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>`,
+  phone: `<rect x="30" y="10" width="40" height="80" rx="8"/><rect x="35" y="20" width="30" height="54" style="fill:var(--icd,#6b3a22)"/><circle cx="50" cy="82" r="3" style="fill:var(--icd,#6b3a22)"/><path d="M44 42c-4-4 2-10 6-4 4-6 10 0 6 4l-6 7z"/>`,
+  star: `<path d="M50 12l10 26 28 2-22 18 8 28-24-16-24 16 8-28-22-18 28-2z"/>`
+};
+const defs = document.querySelector('svg defs');
+Object.entries(IC).forEach(([k, d]) => { const s = svgEl('symbol', { id: 'ic-' + k, viewBox: '0 0 100 100' }, defs); s.innerHTML = `<g fill="currentColor" filter="url(#rough)"><g filter="url(#print)">${d}</g></g>`; });
+
+/* hero + footer skyline */
+(() => {
+  let b = `<path d="M0 300 V230 h60 v-30 h40 v30 h50 v-60 l24 -16 24 16 v60 h40 v-40 h70 v40 h40 v-24 h30 v24 Z" fill="#3c2318"/>`;
+  b += `<g fill="#3c2318"><path d="M330 300 v-80 q0 -70 80 -86 q80 16 80 86 v80z"/><rect x="404" y="110" width="12" height="28"/><circle cx="410" cy="106" r="8"/><rect x="290" y="180" width="26" height="120"/><path d="M284 182 q19 -34 38 0z"/><rect x="504" y="180" width="26" height="120"/><path d="M498 182 q19 -34 38 0z"/></g>`;
+  b += `<g fill="#331d14"><rect x="640" y="120" width="28" height="180"/><rect x="800" y="120" width="28" height="180"/><path d="M634 122 q20 -40 40 0z M794 122 q20 -40 40 0z"/><rect x="668" y="200" width="132" height="100"/><path d="M700 300 v-50 q34 -40 68 0 v50z" fill="#4a2c1d"/></g>`;
+  b += `<g fill="#3c2318"><rect x="900" y="210" width="220" height="90"/><path d="M930 300 v-50 q30 -34 60 0 v50z M1030 300 v-50 q30 -34 60 0 v50z" fill="#4a2c1d"/><rect x="890" y="196" width="240" height="16"/><path d="M960 196 q50 -60 100 0z"/></g>`;
+  b += `<path d="M1150 300 V240 h50 v-40 h30 v40 h80 v-70 h40 v70 h90 V300Z" fill="#331d14"/><path d="M0 290 C300 270 620 300 900 286 S1260 276 1440 288 V300 H0Z" fill="#2a170f"/>`;
+  $('#heroScene').innerHTML = b; $('#footScene').innerHTML = b;
+})();
+/* sprinkled icons on chapter openers */
+const SPR = { c1: [['cocoa', 74, 16, -12], ['kamal', 60, 62, 8], ['patang', 88, 10, 14]], c2: [['patang', 70, 12, -10], ['patang', 84, 30, 16], ['kulhad', 58, 70, 0], ['moon', 90, 8, 0]],
+  c3: [['samundar', 56, 74, 0], ['moon', 86, 10, 0], ['jharokha', 70, 18, 6]], c4: [['kamal', 52, 18, -8], ['cocoa', 46, 66, 12], ['chitthi', 88, 12, 6], ['bar', 64, 40, -6], ['star', 80, 54, 10]],
+  c5: [['coin', 62, 16, -10], ['gift', 80, 10, 8], ['shop', 48, 64, 0], ['chart', 90, 34, 0]] };
+Object.entries(SPR).forEach(([c, L]) => L.forEach(([k, x, y, r]) => { const s = svgEl('svg', { viewBox: '0 0 100 100', class: 'spr' }, $('#' + c)); s.style.left = x + '%'; s.style.top = y + '%'; s.style.transform = `rotate(${r}deg)`; s.innerHTML = `<use href="#ic-${k}"/>`; }));
+
+/* ---------- reveal, counters, nav, lightbox ---------- */
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); e.target.querySelectorAll('.count').forEach(countUp); if (e.target.classList.contains('count')) countUp(e.target); io.unobserve(e.target); } }), { threshold: .15 });
+function countUp(c) { if (c._d) return; c._d = 1; const to = +c.dataset.to, dec = +(c.dataset.dec || 0), t0 = performance.now();
+  (function f(t) { const k = Math.min(1, (t - t0) / 1400), v = to * (1 - Math.pow(1 - k, 3)); c.textContent = v.toFixed(dec); if (k < 1) requestAnimationFrame(f); })(t0); }
+[['01', 'The market', '#c1'], ['02', 'The people', '#c2'], ['03', 'Introducing LOCA', '#c3'], ['04', 'Brand design', '#c4'], ['05', 'Business', '#c5']].forEach(([n, t, h]) => { const a = el('a', '', $('#nav'), `<i></i><span>${n} · ${t}</span>`); a.href = h; });
+function onScroll() {
+  $('#prog').style.width = (scrollY / (document.documentElement.scrollHeight - innerHeight) * 100) + '%';
+  let cur = 0, dark = false; const mid = innerHeight * .5;
+  $$('section, footer').forEach(s => { const r = s.getBoundingClientRect(); if (r.top < mid && r.bottom > mid) { cur = +s.dataset.ch || 0; dark = s.classList.contains('chap') || s.id === 'hero' || s.tagName === 'FOOTER'; } });
+  $$('#nav a').forEach((a, i) => a.classList.toggle('on', i + 1 === cur)); $('#nav').classList.toggle('dark', dark);
+}
+addEventListener('scroll', onScroll, { passive: true });
+$$('.gal figure, .car figure').forEach(f => f.onclick = () => { $('#lb img').src = f.querySelector('img').src; $('#lb').classList.add('open'); });
+$('#lb').onclick = () => $('#lb').classList.remove('open');
+
+/* ---------- 01 ---------- */
+(() => {
+  const s = $('#growth'), X0 = 46, X1 = 500, Y0 = 250, Y1 = 20, v = [];
+  for (let i = 0; i <= 9; i++) v.push(2.9 * Math.pow(1.073, i));
+  const x = i => X0 + (X1 - X0) * i / 9, y = val => Y0 - (Y0 - Y1) * val / 6;
+  for (let g = 0; g <= 6; g += 2) { svgEl('line', { x1: X0, x2: X1, y1: y(g), y2: y(g), stroke: '#e3d4bb' }, s); svgEl('text', { x: X0 - 10, y: y(g) + 4, 'text-anchor': 'end' }, s).textContent = '$' + g + 'bn'; }
+  const pts = v.map((val, i) => `${x(i)},${y(val)}`).join(' ');
+  svgEl('polygon', { points: `${X0},${Y0} ${pts} ${X1},${Y0}`, fill: '#015c55', opacity: .12 }, s);
+  const pl = svgEl('polyline', { points: pts, fill: 'none', stroke: '#015c55', 'stroke-width': 3, 'stroke-linecap': 'round' }, s);
+  pl.style.strokeDasharray = 600; pl.style.strokeDashoffset = 600; pl.style.transition = 'stroke-dashoffset 1.8s cubic-bezier(.22,1,.36,1)';
+  const tip = $('#gtip'), hv = svgEl('circle', { r: 7, fill: '#d96800', opacity: 0 }, s);
+  v.forEach((val, i) => { if (i % 3 === 0 || i === 9) svgEl('text', { x: x(i), y: Y0 + 20, 'text-anchor': 'middle' }, s).textContent = 2024 + i;
+    const hit = svgEl('rect', { x: x(i) - 25, y: Y1, width: 50, height: Y0 - Y1, fill: 'transparent', style: 'cursor:crosshair' }, s);
+    hit.onmouseenter = () => { hv.setAttribute('cx', x(i)); hv.setAttribute('cy', y(val)); hv.setAttribute('opacity', 1);
+      const r = s.getBoundingClientRect(), k = r.width / 520; tip.style.left = (x(i) * k + 26) + 'px'; tip.style.top = (y(val) * k + 70) + 'px'; tip.style.opacity = 1;
+      tip.textContent = `${2024 + i}: US$${val.toFixed(2)}bn${i ? ' (est.)' : ''}`; };
+    hit.onmouseleave = () => { tip.style.opacity = 0; hv.setAttribute('opacity', 0); }; });
+  [[0, '2.9'], [9, '5.5']].forEach(([i, t]) => { svgEl('circle', { cx: x(i), cy: y(v[i]), r: 5, fill: '#4a2c1d' }, s); const tx = svgEl('text', { x: x(i) + (i ? -10 : 10), y: y(v[i]) - 12, 'text-anchor': i ? 'end' : 'start' }, s); tx.textContent = `US$${t}bn`; tx.style.font = "400 18px 'Times New Roman'"; tx.style.fill = '#2b1c14'; });
+  new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) pl.style.strokeDashoffset = 0; }), { threshold: .3 }).observe(s);
+})();
+(() => {
+  const C = [['Switzerland', 11.8, '11.8 kg'], ['United Kingdom', 10, '~10 kg'], ['Germany', 5.8, '5.8 kg'], ['India', .17, '0.17 kg']];
+  C.forEach(([n, v, t], i) => { const r = el('div', 'r' + (n === 'India' ? ' me' : ''), $('#pc'), `<span>${n}</span><div class="t"><i style="--w:${Math.max(v / 11.8 * 100, 1.4)}%"></i></div><b>${t}</b>`);
+    r.onmouseenter = () => $('#pcnote').textContent = n === 'India' ? 'About one LOCA collector bar per person, per year.' : `A ${n === 'United Kingdom' ? 'Briton' : n === 'Germany' ? 'German' : 'Swiss'} eats about ${Math.round(v / .17)} times what an Indian eats.`;
+    r.onmouseleave = () => $('#pcnote').textContent = 'That’s roughly one LOCA collector bar per person, per year.'; });
+})();
+(() => {
+  const P = [
+    { n: 'Mondelez (Cadbury)', s: 64, c: '#4a2c1d', a: 'Caregiver', b: 'Dairy Milk, Silk, 5Star, Gems, Perk, Bournville', p: '₹5 minis to ₹150 Silk', v: '“Indulgence for all”: nostalgia and familiarity at every price.' },
+    { n: 'Nestlé, Ferrero & Mars', s: 16, c: '#d96800', a: 'Jester · Lover · Hero', b: 'KitKat, Munch, Ferrero Rocher, Snickers, Galaxy', p: 'Lower-mid to luxury gifting', v: 'The everyday break, the festive gold box and the energy bar.' },
+    { n: 'Amul', s: 3, c: '#015c55', a: 'Caregiver · purity', b: 'Amul Milk, Amul Dark, sugar-free, Fruit & Nut', p: '₹10–₹100', v: 'Affordability and perceived purity, with a strong voice in dark chocolate.' },
+    { n: 'Campco', s: 2, c: '#2a4853', a: 'Value', b: 'Campco bars and centre-filled chocolates', p: 'Value', v: 'A co-operative brand with value pricing and regional reach.' },
+    { n: 'Everyone else', s: 15, c: '#d8bf94', a: 'Mixed', b: 'Hershey’s, ITC Fabelle, LuvIt, craft makers, imports like Lindt', p: 'Value to luxury', v: 'Novelty, craft and luxury niches, including D2C start-ups.' }];
+  const svg = $('#donut'), R = 150, r = 92; let a0 = -Math.PI / 2;
+  P.forEach((p, i) => {
+    const a1 = a0 + p.s / 100 * Math.PI * 2, lg = a1 - a0 > Math.PI ? 1 : 0, g = .012, Q = (rad, a) => `${(rad * Math.cos(a)).toFixed(2)} ${(rad * Math.sin(a)).toFixed(2)}`;
+    p.el = svgEl('path', { d: `M${Q(R, a0 + g)} A${R} ${R} 0 ${lg} 1 ${Q(R, a1 - g)} L${Q(r, a1 - g)} A${r} ${r} 0 ${lg} 0 ${Q(r, a0 + g)}Z`, fill: p.c }, svg);
+    p.mid = (a0 + a1) / 2; a0 = a1;
+  });
+  P.forEach((p, i) => { if (p.s >= 10) { const tx = svgEl('text', { x: ((R + r) / 2) * Math.cos(p.mid), y: ((R + r) / 2) * Math.sin(p.mid) + 7, 'text-anchor': 'middle', style: `font:400 20px 'Times New Roman';fill:${i === 4 ? '#4a2c1d' : '#fff'};pointer-events:none` }, svg); tx.textContent = p.s + '%'; }
+    p.lab = el('button', '', $('#dleg'), `<i style="background:${p.c}"></i><b>${p.s}%</b><span>${p.n}</span>`); p.lab.type = 'button'; p.lab.onmouseenter = p.lab.onclick = () => show(i); p.el.onmouseenter = p.el.onclick = () => show(i); });
+  const ct = svgEl('text', { x: 0, y: 8, 'text-anchor': 'middle', style: "font:400 40px 'Times New Roman';fill:#2b1c14" }, svg), cs = svgEl('text', { x: 0, y: 30, 'text-anchor': 'middle', style: 'font:400 11px Jost, sans-serif;fill:#8f7d6c;letter-spacing:.12em' }, svg);
+  function show(i) { P.forEach((p, j) => { p.el.classList.toggle('dim', i !== j); p.lab.classList.toggle('on', i === j); p.el.style.transform = i === j ? `translate(${Math.cos(p.mid) * 8}px,${Math.sin(p.mid) * 8}px)` : ''; });
+    const p = P[i]; ct.textContent = p.s + '%'; cs.textContent = 'OF THE MARKET';
+    $('#kb').innerHTML = `<div style="display:grid;grid-template-columns:50px 1fr;gap:16px"><div class="tile"><svg viewBox="0 0 100 100"><use href="#ic-shop"/></svg></div><div><h3>${p.n}</h3><span class="ar">${p.a} archetype</span>
+      <dl><div><dt>Key brands</dt><dd>${p.b}</dd></div><div><dt>Price range</dt><dd>${p.p}</dd></div></dl><p class="val">${p.v}</p></div></div>`; }
+  show(0);
+})();
+(() => {
+  const S = [['Milk &amp; white chocolate', 'vs dark', 75.6, '#4a2c1d', 'Indians love milk', 'LOCA stays pure milk chocolate. Novelty comes from city toppings, not bitter dark bars.'],
+    ['Mass price range', 'vs premium', 77.7, '#015c55', 'Price decides the cart', 'A ₹15 mini and a ₹65 standard bar keep LOCA inside the mass habit, while ₹240 earns the margin.'],
+    ['Convenience stores', 'vs other channels', 69, '#d96800', 'Bought from the corner shop', 'Mini bars go to kiranas and tea stalls first, where seven in ten rupees are spent.'],
+    ['Tablets &amp; bars', 'vs other formats', 48.2, '#2a4853', 'Bars are the biggest format', 'LOCA is a bar business: one format, many cities, easy to collect and display.']];
+  const show = i => { $$('.split').forEach((s, j) => s.classList.toggle('on', i === j)); $('#sph').textContent = S[i][4] + '.'; $('#spp').textContent = S[i][5]; };
+  S.forEach(([a, b, w, c], i) => { const d = el('div', 'split', $('#splits'), `<div class="lab"><b>${a}</b><span>${b}</span></div><div class="bar"><i style="--w:${w}%;background:${c}">${w.toFixed(1)}%</i><span>${(100 - w).toFixed(1)}%</span></div>`); d.onmouseenter = d.onclick = () => show(i); });
+  show(0);
+})();
+[['8.1%', 'Yearly growth of premium chocolate to 2031, faster than the market.', 'Mordor Intelligence', 'There is room for a ₹240 bar to grow faster than the category.'],
+ ['50%', 'Of chocolate’s extra growth in 2024–25 came through quick-commerce apps.', 'Redseer', 'Launch on Blinkit, Instamart and Zepto from day one.'],
+ ['~20%', 'Of quick-commerce chocolate sales happen after 9 pm.', 'Redseer via BW Retail', 'Own the late-night self-reward with the ₹15 Pop.'],
+ ['~55%', 'Of the premium gifting segment is festive gifting.', 'Hershey India, Entrepreneur', 'Build Diwali, Rakhi and visit-home editions of the collector bar.'],
+ ['<1%', 'Of Indian dessert launches in 2022–25 were limited editions or co-brands.', 'Mintel', 'City drops are almost uncontested. Collectibles are the gap.'],
+ ['5%', 'GST on chocolate since 22 September 2025, down from 18%.', 'PIB / GST Council', 'More of the ₹240 stays with the brand and the shelf.']].forEach(([n, p, s, b], i) => {
+  const f = el('div', 'flip rv', $('#flips'), `<div class="fi"><div class="fa" style="background:${PAL[i]};color:#fff"><div class="n">${n}</div><p>${p}</p><div class="s">${s}</div></div><div class="fb">${ic(['chart', 'phone', 'moon', 'gift', 'star', 'coin'][i])}<small>What it means for LOCA</small><p>${b}</p></div></div>`);
+  f.style.setProperty('--d', (i % 3) * .06 + 's'); f.onclick = () => f.classList.toggle('open'); });
+[['Hershey’s', ['Jester', 'Lover'], 'Novelty &amp; gifting', 'Playful, fun-first, leaning on new formats and gift moments.', 'Keep it playful: city drops feel like a new format every season.'],
+ ['Mars', ['Hero', 'Explorer'], 'Energy &amp; adventure', 'Chocolate as fuel, a “get going” promise for people on the move.', 'Travel is LOCA’s adventure: a bar that has plans to go places.'],
+ ['Ferrero', ['Lover', 'Ruler'], 'Luxury gifting', 'Owns the festive gold box and the exchange of status.', 'Gift without the gold: a personal note instead of a status box.'],
+ ['ITC Fabelle', ['Ruler', 'Lover'], 'Handcrafted luxury', 'An Indian maker at the top end: crafted and boutique-led.', 'Be Indian and premium, but priced for the many.'],
+ ['Local &amp; imports', ['LuvIt', 'Lotus', 'Campco'], 'Regional &amp; imported', 'Value regional brands, with Lindt and Godiva at the luxury end.', 'Nobody turns a region into a brand story. LOCA does.']].forEach((c, i) => {
+  const f = el('div', 'flip rv', $('#arche'), `<div class="fi"><div class="fa"><b>${c[0]}</b><div class="tg">${c[1].map(t => `<span>${t}</span>`).join('')}</div><div class="w">${c[2]}</div><p>${c[3]}</p></div><div class="fb">${ic(['star', 'patang', 'gift', 'kamal', 'pin'][i])}<small>LOCA's takeaway</small><p>${c[4]}</p></div></div>`);
+  f.style.setProperty('--d', i * .05 + 's'); f.onclick = () => f.classList.toggle('open'); });
+
+/* ---------- 02 survey ---------- */
+const DATA = {
+  q2: { lab: ['To lift my mood', 'A reward after a long day', 'To gift someone', 'Late-night craving', 'Sharing with family', 'For energy'],
+    All: [54, 46, 41, 33, 29, 17], Delhi: [51, 44, 47, 30, 33, 18], Mumbai: [56, 52, 35, 41, 24, 19], Kolkata: [58, 42, 44, 27, 34, 14], Hyderabad: [51, 46, 38, 34, 25, 17] },
+  q3: { lab: ['Every brand looks the same', 'Nothing is from my city', 'Wrapper goes in the bin', 'Hard to make it personal', 'Premium feels foreign'],
+    All: [58, 52, 47, 39, 36], Delhi: [55, 46, 44, 43, 38], Mumbai: [61, 47, 51, 36, 40], Kolkata: [57, 61, 45, 38, 31], Hyderabad: [59, 54, 48, 39, 35] },
+  q4: { lab: ['Would collect all four', 'Would write a message'], All: [46, 62], Delhi: [44, 66], Mumbai: [41, 58], Kolkata: [52, 63], Hyderabad: [47, 61] },
+  ring: { All: 73, Delhi: 69, Mumbai: 66, Kolkata: 81, Hyderabad: 76 } };
+function bars(host, lab, val, colors) {
+  if (!host.children.length) lab.forEach((t, i) => el('div', 'r', host, `<span>${t}</span><div class="t"><i style="--w:0%"></i></div><b>0%</b>`));
+  const mx = Math.max(...val); [...host.children].forEach((r, i) => { r.classList.toggle('top', val[i] === mx && val.length > 2); r.querySelector('i').style.setProperty('--w', val[i] + '%'); r.querySelector('b').textContent = val[i] + '%'; if (colors) r.querySelector('i').style.background = colors[i]; });
+}
+function survey(c) { bars($('#q2'), DATA.q2.lab, DATA.q2[c]); bars($('#q3'), DATA.q3.lab, DATA.q3[c]); bars($('#q4'), DATA.q4.lab, DATA.q4[c]);
+  const v = DATA.ring[c]; $('#ringt').textContent = v + '%'; if ($('#survey').querySelector('.q.in')) $('#ringc').style.strokeDashoffset = 314.16 * (1 - v / 100); $('#ringc').dataset.v = v; }
+['All', 'Delhi', 'Mumbai', 'Kolkata', 'Hyderabad'].forEach((c, i) => { const b = el('button', 'btn' + (i ? '' : ' on'), $('#cityf'), c === 'All' ? 'All cities' : c); b.type = 'button'; b.onclick = () => { $$('#cityf .btn').forEach(x => x.classList.toggle('on', x === b)); survey(c); }; });
+survey('All');
+bars($('#q6'), ['Kolkata', 'Hyderabad', 'Delhi', 'Mumbai'], [81, 77, 69, 64], ['#d96800', '#015c55', '#c8a75a', '#2a4853']);
+new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) $('#ringc').style.strokeDashoffset = 314.16 * (1 - +$('#ringc').dataset.v / 100); }), { threshold: .4 }).observe($('#ringc'));
+(() => {
+  const W = [['Daily', 18, '#4a2c1d'], ['Few times a week', 39, '#d96800'], ['Weekly', 24, '#015c55'], ['Monthly', 13, '#2a4853'], ['Rarely', 6, '#c8a75a']];
+  const g = $('#waf'); let k = 0; const cells = [];
+  W.forEach(([n, v, c], wi) => { for (let j = 0; j < v; j++) { const i = el('i', '', g); i.dataset.w = wi; cells.push([i, c]); } });
+  new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) cells.forEach(([i, c], j) => setTimeout(() => i.style.background = c, j * 12)); }), { threshold: .3 }).observe(g);
+  W.forEach(([n, v, c], wi) => { const b = el('button', '', $('#wafl'), `<i style="background:${c}"></i><span>${n}</span><b>${v}%</b>`); b.type = 'button';
+    b.onmouseenter = () => { g.classList.add('f'); $$('#waf i').forEach(x => x.classList.toggle('hl', +x.dataset.w === wi)); }; b.onmouseleave = () => { g.classList.remove('f'); $$('#waf i.hl').forEach(x => x.classList.remove('hl')); }; });
+})();
+[['Under ₹150', 15], ['₹150–199', 27], ['₹200–249', 34], ['₹250–299', 16], ['₹300+', 8]].forEach(([t, v], i) => { const c = el('div', 'c' + (i >= 2 ? ' hi' : ''), $('#price'), `<b>${v}%</b><i style="--h:${v}%"></i><span>${t}</span>`); c.title = `${v}% would pay ${t}`; });
+[['Chocolate is my 11 pm Blinkit order. It’s not a plan, it’s a mood.', 'Riya, 22 · Mumbai'],
+ ['When I go home to Kolkata I carry mishti, never chocolate. Chocolate feels like it’s from nowhere.', 'Arnab, 29 · Bengaluru'],
+ ['Cadbury is childhood. I love it, but I’d never gift it to my boss.', 'Sneha, 31 · Delhi'],
+ ['If a bar had the Charminar on it, I’d buy two. One to eat, one to show off.', 'Imran, 26 · Hyderabad'],
+ ['Ferrero is the safe Diwali gift. Safe, not special.', 'Karan, 34 · Delhi'],
+ ['I keep the wrappers of things that look nice. Most chocolate wrappers go in the bin.', 'Fatima, 24 · Hyderabad'],
+ ['I want to write something on a gift without buying a card.', 'Meera, 27 · Mumbai'],
+ ['₹250 is fine if it looks like a gift. ₹250 for a plain bar, no.', 'Rohan, 30 · Mumbai'],
+ ['Dark chocolate is for gym people. I just want something that makes me happy.', 'Tanvi, 19 · Kolkata'],
+ ['My mom saves nice boxes for her saree pins. That’s the real test of packaging.', 'Ananya, 23 · Delhi']].forEach(([q, w], i) => {
+  const bg = ['#d96800', '#015c55', '#2a4853', '#4a2c1d', '#6b5c33'][(i + Math.floor(i / 5)) % 5];
+  const v = el('div', 'voice rv', $('#voicewall'), `<svg viewBox="0 0 28 22"><path d="M0 22V13C0 5 4 1 11 0l1 3C8 4 6 7 6 11h6v11zm16 0V13c0-8 4-12 11-13l1 3c-4 1-6 4-6 8h6v11z" fill="#fbe7b5" opacity=".7"/></svg><p>${q}</p><small>${w}</small>`); v.style.background = bg; v.style.setProperty('--d', (i % 5) * .05 + 's'); });
+[['moon', 'Chocolate is emotional but placeless. Nothing on the shelf says where it’s from.', 'Give chocolate a home: one city, one topping, one landmark.'],
+ ['gift', 'Gifting defaults to the “safe” box, which feels generic.', 'Make the gift personal with a To / From card on the back.'],
+ ['jharokha', 'Wrappers get thrown away: 47% said packaging ends up in the bin.', 'Make the pack worth keeping: art, a poem and trivia inside.'],
+ ['coin', 'Price tolerance rises with meaning: ₹250 is fine when it feels like a gift.', 'Price the 150 g collector bar at ₹240 and sell it as a souvenir.']].forEach(([k, a, b], i) => {
+  el('div', 'r rv', $('#ins'), `${ic(k)}<div><div class="h">We heard</div><p>${a}</p></div><div class="ar">→</div><div class="so"><div class="h">So LOCA</div><p>${b}</p></div>`); });
+[{ av: 'riya', ic: 'moon', n: 'Riya, 22 · student · Mumbai', t: 'The Late-Night Treater', c: '#d96800', q: '“It’s not a plan, it’s a mood.”', need: 'A small treat that feels fun and different.', hab: 'Orders chocolate on Blinkit after 10 pm, two or three times a week.', pain: 'Everything on the app looks the same.', buy: 'Loca Pop · ₹15' },
+ { av: 'arnab', ic: 'pin', n: 'Arnab, 29 · engineer · Kolkata → Bengaluru', t: 'The Homesick Gifter', c: '#015c55', q: '“Chocolate feels like it’s from nowhere.”', need: 'Something that tastes like home, to carry back or share at work.', hab: 'Visits Kolkata every few months; buys gifts at the airport.', pain: 'Mishti doesn’t travel well.', buy: 'Victorian Crisper collector · ₹240' },
+ { av: 'karan', ic: 'gift', n: 'Karan, 34 · sales lead · Delhi', t: 'The Festive Host', c: '#2a4853', q: '“Safe, not special.”', need: 'Gifts for family, clients and team that look considered.', hab: 'Buys in bulk before Diwali and Rakhi, mostly boxes.', pain: 'Every box looks like every other box.', buy: 'Loca Roots box + collector bars' }].forEach((p, i) => {
+  const f = el('div', 'flip rv', $('#pers'), `<div class="fi"><div class="fa" style="background:${p.c}"><svg class="av" viewBox="0 0 120 120">${AV[p.av]}</svg><h3>${p.t}</h3><small>${p.n}</small><p class="pq">${p.q}</p></div>
+    <div class="fb"><div><b>Needs</b>${p.need}</div><div><b>Habit</b>${p.hab}</div><div><b>Pain point</b>${p.pain}</div><span class="buy">Buys: ${p.buy}</span></div></div>`);
+  f.style.setProperty('--d', i * .08 + 's'); f.onclick = () => f.classList.toggle('open'); });
+(() => {
+  const H = ['Functional', 'Emotional', 'Experiential', 'Self-expressive'];
+  const R = [['Satiation, portioning, shelf life', 'Comfort, nostalgia, family ritual', 'Consistent melt profile', 'Classic, dependable, mainstream'],
+    ['Portion control, impulse, shareable', 'Playful, child-friendly', 'Colourful variety, nibbling ritual', 'Sociable, fun-loving'],
+    ['Micro-price, hygiene, impulse', 'Instant gratification', 'Quick flavour burst', 'Value seeker'],
+    ['*Giftable, portioned luxury', '*Festive joy, tradition, local appeal', '*Energetic and playful', 'Learning, fun'],
+    ['', 'Whimsical surprise', 'Unboxing, attention', 'Experimental, trend-driven'],
+    ['*Dual reward, collectible', '*Delight, nostalgia', 'Unboxing, play element', 'Caring parent, collector'],
+    ['*Messaging / personalisation', '*Conversation and connection', '*Writing ritual', 'Thoughtful, expressive'],
+    ['Bar eating convenience', 'Less frustration', 'Easier biting', 'Unconventional'],
+    ['Hands-on activity / play', 'Inspiration', 'Energetic and playful', 'Learning, fun']];
+  const g = $('#vgrid'); H.forEach(h => el('div', 'vh', g, h));
+  R.forEach((row, ri) => row.forEach((t, ci) => { const c = el('div', 'vc' + (t.startsWith('*') ? ' sel' : '') + (t ? '' : ' empty') + (ci === 3 ? ' last' : ''), g, t.replace('*', '')); c.dataset.r = ri;
+    c.onmouseenter = () => $$(`.vc[data-r="${ri}"]`).forEach(x => x.classList.add('hl')); c.onmouseleave = () => $$('.vc.hl').forEach(x => x.classList.remove('hl')); }));
+  $$('#vtools .btn').forEach(b => b.onclick = () => { $$('#vtools .btn').forEach(x => x.classList.toggle('on', x === b)); g.classList.toggle('only', b.dataset.v === 'sel'); });
+})();
+
+/* ---------- 03 ---------- */
+(() => { const m = $('#mood'), lens = $('#lens'), img = m.querySelector('img'); lens.style.backgroundImage = `url(${img.src})`;
+  m.addEventListener('mousemove', e => { const b = m.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top, Z = 2.4;
+    lens.style.left = (x - 110) + 'px'; lens.style.top = (y - 110) + 'px'; lens.style.backgroundSize = `${b.width * Z}px ${b.height * Z}px`; lens.style.backgroundPosition = `${-(x * Z - 110)}px ${-(y * Z - 110)}px`; }); })();
+(() => {
+  const L = [
+    { n: 'Loca Pop', img: 'i/l04.webp', cover: 1, ic: 'bar', d: 'Small, playful, pocket-friendly bars of pure milk chocolate, made for instant joy and high recall.', s: [['Size', 'Mini · 15–20 g'], ['Moment', 'Impulse'], ['Price', '₹15']] },
+    { n: 'Loca Heritage', img: 'i/l32.webp', cover: 1, ic: 'jharokha', d: 'The everyday city bars: the same milk chocolate with a city topping, a landmark and a story.', s: [['Size', 'Standard · 50–80 g'], ['Moment', 'Daily treat'], ['Price', '₹65']] },
+    { n: 'Loca Surprise', img: 'i/l00.webp', cover: 1, ic: 'chitthi', d: 'The 150 g collector edition of each city bar, with a To / From card on the back so it can be given as a note.', s: [['Size', 'Collector · 150 g'], ['Moment', 'Gifting'], ['Price', '₹240']] },
+    { n: 'Loca Treats', img: 'i/l12.webp', cover: 1, ic: 'star', d: 'A ribboned drawer box of four city squares, numbered 01 to 04, made for festivals, weddings and corporate gifting. The box outlives the chocolate.', s: [['Format', 'Drawer gift box'], ['Holds', '4 city squares'], ['Moment', 'Festive gifting']] },
+    { n: 'Loca Roots', img: 'i/l25.webp', cover: 1, ic: 'gift', d: 'Multipacks for cafés and institutions, presented as a heritage collection box.', s: [['Format', 'Multipack'], ['For', 'Cafés &amp; institutions'], ['Role', 'Brand extension']] }];
+  L.forEach((l, i) => { l.b = el('button', 'btn', $('#pftabs'), l.n); l.b.type = 'button'; l.b.onclick = () => go(i); });
+  function go(i) { L.forEach((l, j) => l.b.classList.toggle('on', i === j)); const l = L[i];
+    $('#pfi').innerHTML = `<div class="ib" style="padding:22px"><div class="tile big"><svg viewBox="0 0 100 100"><use href="#ic-${l.ic}"/></svg></div><div><div class="eyebrow" style="margin-bottom:6px">0${i + 1} / 0${L.length}</div><h3 style="font-size:32px">${l.n}</h3><p class="d" style="margin-top:8px">${l.d}</p><div class="spec" style="margin-top:14px">${l.s.map(s => `<div><small>${s[0]}</small><b>${s[1]}</b></div>`).join('')}</div></div></div>`;
+    $('#pfim').innerHTML = `<img src="${l.img}" alt="${l.n} mock-up" class="${l.cover ? 'cover' : ''}">`; }
+  go(0);
+})();
+(() => {
+  const svg = $('#map'); svg.setAttribute('viewBox', `0 0 ${INDIA.w} ${INDIA.h}`); svg.innerHTML = `<path class="land" d="${INDIA.path}"/>`;
+  CITY.forEach((c, i) => { const [x, y] = INDIA.cities[c.city], left = c.city === 'Mumbai', W = 34, H = 62;
+    const g = svgEl('g', { class: 'pin', tabindex: 0 }, svg);
+    g.innerHTML = `<circle class="halo" cx="${x}" cy="${y}" r="8"/><circle cx="${x}" cy="${y}" r="4" fill="${c.ink || c.col}"/><g class="mk" style="transform-origin:${x}px ${y}px"><line x1="${x}" y1="${y}" x2="${x}" y2="${y - 14}" stroke="${c.ink || c.col}" stroke-width="1.5"/><image href="${MK[c.k]}" x="${x - W / 2}" y="${y - 14 - H}" width="${W}" height="${H}"/></g><text x="${left ? x - 26 : x + 26}" y="${y - 30}" text-anchor="${left ? 'end' : 'start'}">${c.city}</text>`;
+    c.g = g; g.onclick = () => { clearInterval(t); show(i); }; });
+  let cur = 0, t;
+  function show(i) { cur = i; CITY.forEach((c, j) => c.g.classList.toggle('on', i === j)); const c = CITY[i], f = $('#flav'), box = $('#citybox');
+    box.style.background = c.col; box.classList.toggle('lightbg', !!c.ink); f.classList.remove('swap'); void f.offsetWidth; f.classList.add('swap');
+    f.innerHTML = `<div class="c">Loca Heritage · ${c.city} · ${c.lm}</div><h3>${c.fl}</h3><div class="m">${c.m}</div><p class="d">${c.d}</p><div class="f">${ic('star')}<span><b>Trivia inside the wrapper:</b> ${c.f}</span></div>`; }
+  show(0); t = setInterval(() => show((cur + 1) % 4), 5000);
+})();
+
+/* ---------- 04 ---------- */
+(() => {
+  const W = LOGO.w, H = LOGO.h;
+  [['#d96800', '#fbe7b5', 'Kolkata'], ['#015c55', '#fbe7b5', 'Hyderabad'], ['#fee9b2', '#6b5c33', 'Delhi'], ['#2a4853', '#fbe7b5', 'Mumbai'], ['#4a2c1d', '#fbe7b5', 'Cocoa'], ['#fbf6ee', '#4a2c1d', 'Paper']].forEach(([bg, fg, n], i) => {
+    const d = el('div', 'rv', $('#cways'), `<svg viewBox="0 0 ${W} ${H}" style="color:${fg}"><use href="#lmark"/></svg><span style="color:${fg}">${n}</span>`); d.style.background = bg; d.style.setProperty('--d', i * .05 + 's'); });
+  const C = [['#d96800', 'Kolkata vermilion', 'Victorian Crisper', '#fff'], ['#015c55', 'Hyderabad teal', 'Deccan Delight', '#fff'], ['#fee9b2', 'Delhi sandstone', 'Connaught Crunch', '#4f4324'], ['#2a4853', 'Mumbai slate', 'Marine Salt Caramel', '#fff'], null, ['#fbe7b5', 'Logo cream', 'On every pack', '#4a2c1d'], ['#4a2c1d', 'Cocoa brown', 'The system', '#fbe7b5']];
+  C.forEach(x => { if (!x) { el('div', 'gap', $('#colors')); return; } const [c, n, u, fg] = x; const d = el('div', 'sw' + (c === '#fbe7b5' || c === '#fee9b2' ? ' edge' : ''), $('#colors'), `<b>${n}</b><span class="hx">${c.toUpperCase()}</span><span class="us">${u}</span>`); d.style.background = c; d.style.color = fg;
+    d.onclick = () => { navigator.clipboard && navigator.clipboard.writeText(c); const s = d.querySelector('.hx'); s.textContent = 'Copied'; setTimeout(() => s.textContent = c.toUpperCase(), 1100); }; });
+  [['kamal', 'Kamal', 'Lotus'], ['kulhad', 'Kulhad', 'Clay cup'], ['cocoa', 'Cocoa', 'The bean'], ['jharokha', 'Jharokha', 'Window'], ['gumbad', 'Gumbad', 'Dome'], ['patang', 'Patang', 'Kite'], ['samundar', 'Samundar', 'The sea'], ['chitthi', 'Chitthi', 'A letter'], ['pin', 'Sheher', 'The city'],
+   ['bar', 'Tukda', 'A piece'], ['gift', 'Tohfa', 'A gift'], ['coin', 'Sikka', 'A coin'], ['shop', 'Dukaan', 'The shop'], ['moon', 'Chaand', 'Late night'], ['people', 'Log', 'People'], ['chart', 'Badhat', 'Growth'], ['phone', 'Phone', 'One tap'], ['star', 'Taara', 'A star']].forEach(([k, n, e]) => {
+    el('figure', '', $('#iconset'), `<svg viewBox="0 0 100 100"><use href="#ic-${k}"/></svg><figcaption>${n}<span>${e}</span></figcaption>`); });
+  [['bar', 22, 70, -10], ['gift', 76, 64, 12], ['cocoa', 30, 28, 8]].forEach(() => {});
+})();
+(() => {
+  const X0 = 209, W = 1890, Y0 = 57, H = 1520, p = (x, y) => [((x - X0) / W * 100).toFixed(2), ((y - Y0) / H * 100).toFixed(2)];
+  const HS = [[1255, 300, 'The LOCA mark', 'Cream on every pack, top left of the front, so the brand reads first.'],
+    [1690, 270, 'Rich Milk Chocolate', 'Set in the flavour script, like a hand-written label.'],
+    [1760, 900, 'The landmark', 'One monument per city, drawn flat and cropped by the edge so it feels bigger than the bar.'],
+    [1390, 720, 'A local letterform', 'A giant letter from the city’s own script sits behind the landmark as texture.'],
+    [1330, 1140, 'Flavour name', 'The city’s topping in large script: the second thing you read.'],
+    [1400, 1300, 'Flavour story', 'One line on taste and the city, in the clean sans.'],
+    [660, 560, 'To / From card', 'A ruled note panel turns the bar into a gift without a separate card.'],
+    [480, 1180, 'Statutory panel', 'Ingredients, allergens, storage, dates, barcode and FSSAI, kept quiet in the city colour.'],
+    [820, 1280, '150 g · MRP ₹240', 'The collector format and price, printed on pack.'],
+    [1095, 95, 'Fold &amp; tuck flaps', 'A paper wrap with end flaps, sized for a standard 150 g tablet.']];
+  const die = $('#die'), img = $('#dieimg'), leg = $('#dielegend'), det = $('#dield');
+  const on = i => { $$('.hs').forEach((z, j) => z.classList.toggle('on', j === i)); $$('#dielegend button').forEach((z, j) => z.classList.toggle('on', j === i)); det.innerHTML = `<b>${HS[i][2]}</b>${HS[i][3]}`; };
+  HS.forEach(([x, y, t], i) => { const [l, tp] = p(x, y); const h = el('div', 'hs', die, i + 1); h.style.left = l + '%'; h.style.top = tp + '%';
+    const b = document.createElement('button'); b.type = 'button'; b.innerHTML = `<i>${i + 1}</i>${t}`; leg.insertBefore(b, det); h.onmouseenter = h.onclick = b.onmouseenter = b.onclick = () => on(i); });
+  CITY.forEach((c, i) => { const b = el('button', 'btn', $('#dietabs'), c.city); b.type = 'button'; b.onclick = () => { $$('#dietabs .btn').forEach((x, j) => x.classList.toggle('on', i === j)); img.src = DIE[c.k]; }; if (!i) b.click(); });
+  on(0);
+})();
+(() => {
+  const b = $('#b3'), box = $('#bar3d'); let ry = -25, rx = 8, drag = null, auto = true;
+  function setCity(c) { b.querySelector('.fr').style.backgroundImage = `url(${FACE[c.k]})`; b.querySelector('.bk').style.backgroundImage = `url(${BACK[c.k]})`;
+    b.querySelectorAll('.l,.r,.t,.bo').forEach(f => f.style.background = c.k === 'del' ? '#e6cf93' : c.col); $('#b3name').textContent = c.fl; $('#b3name').style.color = c.ink || c.col; $('#b3d').textContent = c.d; }
+  CITY.forEach((c, i) => { const t = el('button', 'btn', $('#b3tabs'), c.city); t.type = 'button'; t.onclick = () => { $$('#b3tabs .btn').forEach((x, j) => x.classList.toggle('on', i === j)); setCity(c); }; if (!i) t.click(); });
+  const apply = () => b.style.transform = `rotateY(${ry}deg) rotateX(${rx}deg)`;
+  box.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY, ry, rx]; auto = false; box.setPointerCapture(e.pointerId); box.style.cursor = 'grabbing'; });
+  box.addEventListener('pointermove', e => { if (!drag) return; ry = drag[2] + (e.clientX - drag[0]) * .5; rx = Math.max(-30, Math.min(30, drag[3] - (e.clientY - drag[1]) * .3)); apply(); });
+  box.addEventListener('pointerup', () => { drag = null; box.style.cursor = ''; setTimeout(() => auto = true, 2500); });
+  (function spin() { if (auto) { ry += .18; apply(); } requestAnimationFrame(spin); })();
+})();
+
+/* ---------- 05 ---------- */
+(() => {
+  const T = [['Students, young commuters', 'Fun, novelty, a quick bite', 'Mini · ₹15', '#d96800', 190], ['Young professionals, families', 'Daily indulgence, value', 'Standard · ₹65', '#015c55', 128], ['Affluent urbanites, gifters', 'Story, culture, exclusivity', 'Collector · ₹240', '#2a4853', 66]];
+  const s = $('#bull'), L = $('#tgl');
+  const on = i => { s.classList.add('f'); T.forEach((t, j) => { t.c.classList.toggle('on', i === j); t.l.classList.toggle('on', i === j); }); };
+  const off = () => { s.classList.remove('f'); T.forEach(t => { t.c.classList.remove('on'); t.l.classList.remove('on'); }); };
+  T.forEach(([a, b, c, col, r], i) => { t = T[i]; t.c = svgEl('circle', { cx: 200, cy: 200, r, fill: col, class: 'r' }, s); svgEl('circle', { cx: 200, cy: 200, r, fill: 'none', stroke: '#f5ede0', 'stroke-width': 3 }, s);
+    t.c.onmouseenter = () => on(i); t.c.onmouseleave = off;
+    t.l = el('div', '', L, `<small>${c}</small><b>${a}</b>${b}`); t.l.onmouseenter = () => on(i); t.l.onmouseleave = off; });
+  T.forEach(([a, b, c, col, r], i) => { const tx = svgEl('text', { x: 200, y: i === 2 ? 204 : 200 - r + 34, 'text-anchor': 'middle' }, s); tx.textContent = c.toUpperCase(); });
+  var t;
+})();
+(() => {
+  [['fabelle', .62, .9, 'ITC Fabelle · premium, crafted'], ['ferrero', .44, .76, 'Ferrero Rocher · luxury gifting'], ['temptations', .48, .6, 'Cadbury Temptations · premium'], ['dairymilk', .28, .42, 'Cadbury Dairy Milk · mass favourite'], ['amul', .06, .24, 'Amul · lowest cost, functional']]
+    .forEach(([k, x, y, t]) => { const d = el('div', 'pt', $('#plot'), `<i></i><img src="${LOGOS[k]}" alt=""><span class="tt">${t}</span>`); d.style.left = x * 100 + '%'; d.style.bottom = y * 100 + '%'; });
+  const d = el('div', 'pt loca', $('#plot'), `<i></i><b style="font:400 20px var(--serif);color:var(--orange)">LOCA</b><span class="tt">LOCA · highly expressive, accessible cost</span>`); d.style.left = '66%'; d.style.bottom = '40%';
+})();
+(() => {
+  const S = [['MRP', 240, 'The printed price of one 150 g collector bar.'], ['GST at 5%', -11.4, 'Tax included in the MRP since 22 September 2025.'], ['Retailer', -43.2, 'About 18% of MRP for the shop or app.'], ['Distributor', -16.8, 'About 7% of MRP to move stock to shelves.'],
+    ['Chocolate', -62, 'Real milk chocolate and the city topping.'], ['Pack &amp; foil', -14, 'Printed paper wrap and inner foil.'], ['Freight', -10, 'Warehousing and delivery.'], ['Marketing', -24, 'About 10% reinvested in campaigns.'], ['Profit', 58.6, 'About 24% of MRP stays as operating profit.']];
+  let run = 240; const host = $('#wf');
+  S.forEach(([n, v, note], i) => { let l, w, c;
+    if (i === 0) { l = 0; w = 100; c = '#4a2c1d'; } else if (i === S.length - 1) { l = 0; w = v / 240 * 100; c = '#d96800'; } else { run += v; l = run / 240 * 100; w = -v / 240 * 100; c = '#d9b48c'; }
+    const r = el('div', 'r', host, `<span>${n}</span><div class="t"><i style="--l:${l}%;--w:${w}%;--dl:${i * .08}s;background:${c}"></i></div><b>${v > 0 ? '₹' : '−'}${Math.abs(v)}</b>`);
+    r.onmouseenter = () => $('#wfnote').textContent = note; });
+  $('#wfnote').textContent = 'Hover a line to see what it pays for.';
+  bars($('#chan'), ['Quick commerce', 'Modern trade &amp; supermarkets', 'D2C &amp; corporate gifting', 'Airports &amp; travel retail', 'Cafés &amp; institutions'], [30, 24, 20, 16, 10], ['#d96800', '#015c55', '#2a4853', '#6b5c33', '#4a2c1d']);
+})();
+[['P1', 'Product', 'bar', 'One milk chocolate, many cities.', ['Mini, standard and collector bars', 'Four city toppings to start', 'To / From card on collector packs', 'Loca Roots multipacks']],
+ ['P2', 'Price', 'coin', 'Three price doors.', ['₹15 impulse', '₹65 mid-tier', '₹240 premium collector', 'Festive and city bundles']],
+ ['P3', 'Place', 'shop', 'Wherever chocolate is bought.', ['Kiranas, kiosks and tea stalls', 'Supermarkets and quick commerce', 'Airport duty-free and travel retail', 'D2C site and pop-up kiosks']],
+ ['P4', 'Promotion', 'phone', 'City-first storytelling.', ['Instagram, Reels and Shorts', 'Seasonal and festive drops', 'Contests and city trivia', 'Hampers, corporate and festival tie-ups']]].forEach(([t, h, k, s, L], i) => {
+  const f = el('div', 'flip rv', $('#mix4'), `<div class="fi"><div class="fa">${ic(k, 'tile big')}<div class="tg">${t}</div><h4>${h}</h4><p>${s}</p></div><div class="fb"><small>${t} · ${h}</small><ul>${L.map(x => `<li>${x}</li>`).join('')}</ul></div></div>`);
+  f.style.setProperty('--d', i * .06 + 's'); f.onclick = () => f.classList.toggle('open'); });
+(() => {
+  const posts = [['kol', 'KOLKATA', 'Missing Kolkata? Get Victorian Crisper and feel the warmth of it.'], ['del', 'DELHI', 'Miss Delhi’s vibe but not its pollution? We have Connaught Crunch for you.'], ['mum', 'MUMBAI', 'The salty breeze and the chaotic crowd, now at your fingertips.'], ['hyd', 'HYDERABAD', 'The first bite melts you into the flavour of Hyderabad.']];
+  const post = $('#igpost');
+  function open(k, c, t) { post.innerHTML = `<div class="h"><span>theoriginalloca</span><button type="button" aria-label="Close">✕</button></div><img src="${AD[k] || k}" alt=""><div class="a"><svg viewBox="0 0 24 24" class="lk"><path d="M12 21s-7.5-4.6-9.3-9.2C1.4 8.4 3.6 5 7 5c2 0 3.5 1.2 5 3 1.5-1.8 3-3 5-3 3.4 0 5.6 3.4 4.3 6.8C19.5 16.4 12 21 12 21z" fill="none" stroke="#111" stroke-width="1.8"/></svg><span>Liked by you and others</span></div><div class="cap"><b>theoriginalloca</b> ${t}</div>`;
+    post.classList.add('open'); post.querySelector('button').onclick = () => post.classList.remove('open');
+    const lk = post.querySelector('.lk'); lk.onclick = () => { const p = lk.querySelector('path'), o = p.getAttribute('fill') !== 'none'; p.setAttribute('fill', o ? 'none' : '#e0245e'); p.setAttribute('stroke', o ? '#111' : '#e0245e'); }; }
+  posts.forEach(([k, c, t]) => { const a = el('div', 'ad', $('#ads'), `<img src="${AD[k]}" alt="${c} ad"><p><b>${c}</b>${t}</p>`); a.onclick = () => open(k, c, t);
+    const im = el('img', '', $('#iggrid')); im.src = AD[k]; im.alt = c; im.onclick = () => open(k, c, t); });
+  [['i/l42.webp', 'Diwali plans: marigolds, diyas and four cities on one table. #HarSheherKaApnaSwad'], ['i/l25.webp', 'The Treats box: four cities, one keepsake. Made for the people you miss.'], ['i/l23.webp', 'Victorian Crisper: light, crispy, and a little bit nostalgic.'], ['i/l04.webp', 'Four squares, four cities. Which one is your home?'], ['i/l36.webp', 'Deccan Delight: Nawaabi calm, modern spark.'], ['i/l32.webp', 'Pick a city, any city. New wrappers on shelves now.'], ['i/l13.webp', 'Marine Salt Caramel: the city that never stops.'], ['i/l34.webp', 'Connaught Crunch: bold heart, big stories.']].forEach(([src, t]) => { const im = el('img', '', $('#iggrid')); im.src = src; im.alt = ''; im.onclick = () => open(src, '', t); });
+  let f = 0; new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && !f) { f = 1; let v = 0; const it = setInterval(() => { v += 137; $('#fol').textContent = v.toLocaleString('en-IN'); if (v >= 12400) { $('#fol').textContent = '12.4k'; clearInterval(it); } }, 16); } }), { threshold: .4 }).observe($('.phone'));
+})();
+(() => {
+  const P = [['Phase 1 · months 0–6', 'Validate in the metros', '#015c55'], ['Phase 2 · months 6–18', 'Scale &amp; visibility', '#d96800'], ['Phase 3 · months 18–36', 'Diversify', '#a87a2e']];
+  const L = [['pin', 'Where', ['Mumbai, Bengaluru, Delhi', 'D2C, airports, coffee chains', 'Travel retail, NRI markets, mass market']],
+    ['bar', 'Product', ['Loca Pop and Loca Heritage', 'Collector bars, city box, festive editions', 'Institutional minis, subscriptions, gifting kits']],
+    ['shop', 'Channels', ['Blinkit, modern trade, cafés and colleges', 'Distribution partners, coffee chains', 'Exports, pop-ups, mass retail']],
+    ['phone', 'Marketing', ['Sampling and influencers', 'Regional stories, cultural festivals', 'Experiential pop-ups, NRI campaigns']],
+    ['chart', 'Goal', ['Learn flavour and shelf performance', 'Build gifting and visibility', 'Widen reach with better margins']]];
+  const r = $('#road'), W = 1180, svg = svgEl('svg', { viewBox: `0 0 ${W} 150`, class: 'rsvg' }, r);
+  const d = 'M0 112 C 150 112, 180 38, 330 38 S 520 112, 640 112 S 860 38, 1000 38 S 1120 90, 1180 90';
+  svg.setAttribute('viewBox', `-20 -30 ${W + 40} 200`);
+  svg.innerHTML = `<defs><filter id="rsh" x="-5%" y="-30%" width="110%" height="160%"><feDropShadow dx="0" dy="8" stdDeviation="7" flood-color="#4a2c1d" flood-opacity=".25"/></filter></defs>`;
+  // landscape: soft hills and small trees beside the road
+  svgEl('path', { d: 'M-20 150 C 120 96 240 120 360 138 S 640 92 800 130 S 1060 96 1220 128 V170 H-20Z', fill: '#e9dcc3' }, svg);
+  [[120, 60], [470, 140], [760, 52], [1110, 128], [290, 138], [900, 140]].forEach(([x, y]) => svgEl('g', { transform: `translate(${x} ${y})` }, svg).innerHTML = '<rect x="-1.5" y="-4" width="3" height="10" fill="#8f6a45"/><circle cx="0" cy="-10" r="9" fill="#6b8f6a"/><circle cx="-5" cy="-6" r="6" fill="#5e8260"/>');
+  const g0 = svgEl('g', { filter: 'url(#rsh)' }, svg);
+  svgEl('path', { d, fill: 'none', stroke: '#d9c6a3', 'stroke-width': 46, 'stroke-linecap': 'round' }, g0);
+  svgEl('path', { d, fill: 'none', stroke: '#3a2418', 'stroke-width': 34, 'stroke-linecap': 'round' }, g0);
+  svgEl('path', { d, fill: 'none', stroke: '#fbe7b5', 'stroke-width': 1.5, 'stroke-linecap': 'round', transform: 'translate(0 -13)', opacity: .5 }, svg);
+  const dash = svgEl('path', { d, fill: 'none', stroke: '#fbe7b5', 'stroke-width': 3, 'stroke-dasharray': '16 14', class: 'rdash' }, svg);
+  const van = svgEl('g', {}, svg); van.innerHTML = `<g transform="translate(-16 -24)"><rect x="0" y="4" width="24" height="15" rx="3" fill="#d96800"/><path d="M24 8h6l4 5v6H24z" fill="#b65600"/><rect x="26" y="9" width="5" height="4" fill="#fbe7b5"/><circle cx="7" cy="20" r="3.5" fill="#2b1c14"/><circle cx="27" cy="20" r="3.5" fill="#2b1c14"/><text x="12" y="15" text-anchor="middle" style="font:600 6px Jost,sans-serif;fill:#fbe7b5">LOCA</text></g><animateMotion dur="16s" repeatCount="indefinite" rotate="auto" path="${d}"/>`;
+  const fl = (x, y, t) => { const f = svgEl('g', { transform: `translate(${x} ${y})` }, svg); f.innerHTML = `<rect x="-1" y="-34" width="2" height="34" fill="#4a2c1d"/><path d="M1 -34h22l-5 6 5 6H1z" fill="#4a2c1d"/><text x="0" y="16" text-anchor="middle" style="font:500 10px Jost,sans-serif;letter-spacing:.14em;fill:#5a4638">${t}</text>`; };
+  fl(10, 100, 'START'); fl(1170, 78, 'MASS MARKET'); svg.lastChild.querySelector('text').setAttribute('text-anchor', 'end'); svg.lastChild.querySelector('text').setAttribute('x', '22'); svg.lastChild.querySelector('text').setAttribute('y', '-42');
+  const len = dash.getTotalLength(), at = x => { let best = 0, bd = 1e9; for (let i = 0; i <= 400; i++) { const p = dash.getPointAtLength(len * i / 400); if (Math.abs(p.x - x) < bd) { bd = Math.abs(p.x - x); best = p; } } return best; };
+  const cols = el('div', 'rcols', r), pins = [];
+  P.forEach(([sm, h, c], j) => { const p = at(W * (j * 2 + 1) / 6), g = svgEl('g', { class: 'rpin', transform: `translate(${p.x} ${p.y})` }, svg);
+    g.innerHTML = `<ellipse cx="0" cy="2" rx="12" ry="4" fill="#000" opacity=".2"/><path d="M0 0c-14-14-22-24-22-36a22 22 0 0 1 44 0c0 12-8 22-22 36z" fill="${c}" stroke="#f5ede0" stroke-width="3"/><circle cx="0" cy="-36" r="13" fill="#f5ede0"/><text x="0" y="-30" text-anchor="middle" style="fill:${c}">${j + 1}</text><text x="0" y="-66" text-anchor="middle" style="font:500 10px Jost,sans-serif;letter-spacing:.12em;fill:${c}">${sm.split(" · ")[1].toUpperCase()}</text>`; pins.push(g);
+    const col = el('div', 'rcol', cols, `<small style="color:${c}">${sm}</small><h3>${h}</h3>` + L.map(([k, n, v]) => `<div class="rl">${ic(k)}<div><b>${n}</b>${v[j]}</div></div>`).join(''));
+    col.onmouseenter = g.onmouseenter = () => { r.classList.add('f'); [...cols.children].forEach((x, i) => x.classList.toggle('hl', i === j)); pins.forEach((x, i) => x.classList.toggle('hl', i === j)); };
+    col.onmouseleave = g.onmouseleave = () => r.classList.remove('f'); });
+})();
+(() => {
+  const svg = $('#exmap'); svg.setAttribute('viewBox', `0 0 ${INDIA.w} ${INDIA.h}`); svg.innerHTML = `<path class="land" d="${INDIA.path}"/>`;
+  const ST = [['Year 1', 'Four launch cities', 'Kolkata, Hyderabad, Delhi and Mumbai, plus Bengaluru as a test market.', ['Kolkata', 'Hyderabad', 'Delhi', 'Mumbai', 'Bengaluru'], '#d96800', 'pin'],
+    ['Year 2', 'Four new toppings', 'Jaipur, Lucknow, Chennai and Bengaluru get their own wrappers; airport stores nationwide.', ['Jaipur', 'Lucknow', 'Chennai', 'Bengaluru'], '#015c55', 'jharokha'],
+    ['Year 3', 'Collect India', 'Amritsar, Ahmedabad, Kochi, Guwahati, Pune and Varanasi, a subscription box and NRI exports.', ['Amritsar', 'Ahmedabad', 'Kochi', 'Guwahati', 'Pune', 'Varanasi'], '#2a4853', 'gift']];
+  const dots = {};
+  Object.entries(INDIA.cities).forEach(([n, [x, y]]) => { const g = svgEl('g', {}, svg); dots[n] = { c: svgEl('circle', { cx: x, cy: y, r: 0, class: 'dot' }, g), t: svgEl('text', { x: x + 10, y: y + 4, opacity: 0 }, g) }; dots[n].t.textContent = n; });
+  function show(k) { $$('#steps .ib').forEach((b, j) => b.classList.toggle('on', j === k));
+    Object.entries(dots).forEach(([n, o]) => { let st = -1; ST.forEach((s, j) => { if (j <= k && s[3].includes(n) && st < 0) st = j; });
+      o.c.setAttribute('r', st >= 0 ? (st === k ? 9 : 6) : 0); o.c.setAttribute('fill', st >= 0 ? ST[st][4] : '#000'); o.t.setAttribute('opacity', st >= 0 ? 1 : 0); }); }
+  ST.forEach((s, i) => { const b = el('div', 'ib', $('#steps'), `${ic(s[5])}<div><div class="eyebrow" style="margin-bottom:4px">${s[0]}</div><h4>${s[1]}</h4><p>${s[2]}</p></div>`); b.onmouseenter = b.onclick = () => show(i); });
+  show(0);
+})();
+
+$$('.rv, .count, .panel, .splits, .q, .wf, .tiers, .tier, .hb').forEach(e => io.observe(e));
+onScroll();
+</script>
+<script src="cursor.js" defer></script>
+<script src="nav.js" data-back="../index.html#p4" data-next=""></script>
+<script src="paging.js" data-pages="section:not(section section), footer"></script>
+</body>
+</html>
