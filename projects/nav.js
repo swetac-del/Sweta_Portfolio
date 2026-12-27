@@ -2,7 +2,7 @@
    Usage, last thing in a project's <body>:
    <script src="nav.js" data-back="../index.html#work" data-next="next-project.html" data-next-title="Project title"></script>
    Leave data-next empty while there is no next project yet.
-   data-prev / data-prev-title add a Previous project button beside Next; data-back-label renames Back (e.g. Home).
+   data-prev / data-prev-title add a Previous project button beside Next; data-back-label renames Back (e.g. Home); data-next-label turns Next into a labelled link that opens in a new tab.
    Add data-mode to show the light / dark switch beside Back (pages with their own dark design).
    Buttons share the site's tab style: soft paper fill, hairline border, Helvetica, blush-to-mint hover,
    and the same in dark mode with the dark palette. */
@@ -65,7 +65,8 @@
   }
   var n = document.createElement('a');
   n.className = 'pf-b nx';
-  if (next) { n.href = next; n.innerHTML = '<span>Next<span class="wd">&nbsp;project</span></span>' + (nt ? ' <small></small>' : '') + '<span class="ar" aria-hidden="true">→</span>'; if (nt) n.querySelector('small').textContent = nt; }
+  if (next && d.nextLabel) { n.href = next; n.target = '_blank'; n.rel = 'noopener'; n.innerHTML = '<span></span><span class="ar" aria-hidden="true">↗</span>'; n.firstChild.textContent = d.nextLabel; }
+  else if (next) { n.href = next; n.innerHTML = '<span>Next<span class="wd">&nbsp;project</span></span>' + (nt ? ' <small></small>' : '') + '<span class="ar" aria-hidden="true">→</span>'; if (nt) n.querySelector('small').textContent = nt; }
   else { n.setAttribute('aria-disabled', 'true'); n.setAttribute('role', 'link'); n.innerHTML = 'Next project <small>coming soon</small>'; }
   right.appendChild(n);
   nav.appendChild(left); nav.appendChild(right);
