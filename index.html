@@ -382,7 +382,7 @@ section.ph{min-height:100vh;display:grid;place-items:center;font:13px var(--mono
 :root[data-theme="dark"] .cn-kw li:hover{background:linear-gradient(135deg,rgba(30,40,56,.92),rgba(14,60,56,.92) 55%,rgba(70,32,36,.92))}
 
 /* laptops and desktops: Tools + More To Explore fill exactly one screen, so Let's Connect starts on the next one */
-@media (min-width:901px){.tm-screen{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:clamp(16px,3vh,40px) 0 clamp(28px,5vh,64px);box-sizing:border-box}}
+@media (min-width:901px){.tm-screen{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:space-evenly;padding:clamp(12px,2vh,28px) 0 clamp(20px,4vh,48px);box-sizing:border-box}.tm-screen .more{padding-top:clamp(40px,8vh,110px)!important}.tm-screen .more .ex{min-height:clamp(120px,19vh,210px);justify-content:space-between}}
 /* desktop: Tools I Work With and More To Explore share one screen */
 @media (min-width:901px){
 .tools{padding-top:clamp(28px,4vh,56px)!important;padding-bottom:clamp(20px,3vh,40px)!important}
