@@ -1200,6 +1200,14 @@ html.at-cover .topbar,html.on-tr .topbar{transform:translate(-14px,-50%)!importa
 .topbar .nav .lbl{opacity:0!important;transform:translateX(-6px);pointer-events:none;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.92);box-shadow:0 6px 18px rgba(51,51,51,.12);font-size:12.5px!important;white-space:nowrap;transition:opacity .2s,transform .25s}
 .topbar .nav:hover .lbl,.topbar .nav a:focus-visible .lbl{opacity:1!important;transform:none}
 .topbar .nav a[aria-current="true"] .lbl{color:var(--ink)}
+/* dot colours follow the story: orange for Belong, purple for Hinge */
+.topbar .nav ol[data-doc="nsd"] .num{border-color:#ff914c;background:rgba(255,145,76,.12)}
+.topbar .nav ol[data-doc="nsd"] a:hover .num{border-color:#ff6a3d}
+.topbar .nav ol[data-doc="nsd"] a[aria-current="true"] .num{background:linear-gradient(135deg,#ff3a34,#ff914c);border-color:transparent}
+.topbar .nav ol[data-doc="esd"] .num{border-color:#8f55a2;background:rgba(143,85,162,.12)}
+.topbar .nav ol[data-doc="esd"] a:hover .num{border-color:#6f3d84}
+.topbar .nav ol[data-doc="esd"] a[aria-current="true"] .num{background:#8f55a2;border-color:transparent}
+.topbar .nav ol[data-doc="esd"] a[aria-current="true"] .lbl{color:#6f3d84}
 }
 </style>
 <script>try{document.fonts&&document.fonts.load('700 40px SpartanDigits','0123456789%+')}catch(e){}</script>
