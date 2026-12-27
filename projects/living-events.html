@@ -8,10 +8,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;700&family=Bodoni+Moda:wght@400;500&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet">
 <style>
   :root { --k: 1; }
-  html { background: #1e1e1e; scroll-behavior: smooth; scroll-snap-type: y proximity; }
+  html { background: #1e1e1e; scroll-behavior: smooth; }
   html.locked { overflow: hidden; }
   body { margin: 0; }
-  .slide { position: relative; width: 100%; height: calc(1080px * var(--k)); overflow: hidden; scroll-snap-align: start; }
+  .slide { position: relative; width: 100%; height: calc(1080px * var(--k)); overflow: hidden; }
   .slide.raised { z-index: 200; }
   .inner { position: absolute; left: 0; top: 0; width: 1955px; height: 1080px; transform: scale(var(--k)); transform-origin: 0 0; }
   .inner > img.bg { position: absolute; inset: 0; width: 1955px; height: 1080px; user-select: none; -webkit-user-drag: none; }
@@ -1682,6 +1682,7 @@ window.addEventListener('keydown',function(e){if(box.classList.contains('on')&&e
 </script>
 <script src="cursor.js" defer></script>
 <script src="nav.js" data-back="../index.html#p3" data-next="loca-brand-book.html" data-next-title="LOCA"></script>
-<script src="paging.js" data-pages=".slide"></script>
+<script src="smooth.js"></script>
+<script src="connect.js"></script>
 </body>
 </html>

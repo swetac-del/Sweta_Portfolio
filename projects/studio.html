@@ -371,6 +371,7 @@ body{margin:0;color:var(--ink);font:300 17px/1.6 var(--sans);background:radial-g
 .nt-btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border:.75px solid color-mix(in srgb,var(--terra) 50%,transparent);border-radius:10px;background:color-mix(in srgb,var(--paper) 72%,transparent);color:var(--ink);font:300 14px/1 var(--sans);cursor:pointer;transition:background .3s,border-color .3s,opacity .3s}
 .nt-btn:hover,.nt-btn:focus-visible{background:linear-gradient(135deg,rgba(255,246,244,.95),rgba(214,250,240,.95) 55%,rgba(255,214,206,.95));outline:none}
 .nt-btn[disabled]{opacity:.45;cursor:default}
+.nt-btn[hidden]{display:none}
 :root[data-theme=dark] .nt-btn:hover,:root[data-theme=dark] .nt-btn:focus-visible{background:linear-gradient(135deg,rgba(30,40,56,.94),rgba(14,60,56,.94) 55%,rgba(70,32,36,.94))}
 .nt-paper.fly{transform:translate(160px,-220px) rotate(18deg) scale(.4);opacity:0}
 .nt-done{position:absolute;inset:0;display:grid;place-items:center;text-align:center;opacity:0;visibility:hidden;transition:opacity .5s .3s}
@@ -559,14 +560,14 @@ body{margin:0;color:var(--ink);font:300 17px/1.6 var(--sans);background:radial-g
 <section class="note-s" id="notes" aria-labelledby="notes-h">
   <div>
     <h2 id="notes-h"><em>Leave</em> a Note</h2>
-    <p class="sub">Say hello, share a thought, or tell me what stayed with you after walking through all of this. Every note comes straight to my inbox, and I read each one.</p>
+    <p class="sub">Say hello, share a thought, or tell me what stayed with you after walking through all of this. Every note comes straight to my inbox, and I read each one. The ones I love get pinned here.</p>
     <div class="nt-sw" role="group" aria-label="Note colour"><span>Pick a paper</span>
       <button type="button" aria-label="Blush" aria-pressed="true" data-c="#fde2e1" style="background:#fde2e1"></button>
       <button type="button" aria-label="Mint" aria-pressed="false" data-c="#d3f7ee" style="background:#d3f7ee"></button>
       <button type="button" aria-label="Sky" aria-pressed="false" data-c="#dcecf6" style="background:#dcecf6"></button>
       <button type="button" aria-label="Butter" aria-pressed="false" data-c="#fbf0c9" style="background:#fbf0c9"></button>
     </div>
-    <div class="nt-pin" aria-label="Pinned notes">
+    <div class="nt-pin" id="ntPin" aria-label="Pinned notes">
       <div class="nt-mini" style="--nc:#fbf0c9;--r:-3deg">Notes I love end up pinned right here.<b>Sweta</b></div>
     </div>
   </div>
@@ -577,11 +578,12 @@ body{margin:0;color:var(--ink);font:300 17px/1.6 var(--sans);background:radial-g
         <label class="sr" for="ntText" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Your note</label>
         <textarea id="ntText" maxlength="600" placeholder="Write your note here…"></textarea>
         <div class="from"><label for="ntName">From,</label><input id="ntName" maxlength="60" placeholder="your name" autocomplete="name"></div>
+        <input type="text" id="ntHp" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
       </form>
       <div class="nt-done" id="ntDone" role="status">
-        <div><h3>Thank you, your note is on its way.</h3>
-        <p>Your email app should have opened with the note ready to send. If it didn’t, copy the note and send it to me.</p>
-        <div class="row"><button type="button" class="nt-btn" id="ntCopy">Copy note and email</button><button type="button" class="nt-btn" id="ntAgain">Write another</button></div></div>
+        <div><h3 id="ntDH">Thank you, your note is on its way.</h3>
+        <p id="ntDP">It has gone straight to my inbox.</p>
+        <div class="row"><button type="button" class="nt-btn" id="ntCopy" hidden>Copy note and email</button><button type="button" class="nt-btn" id="ntAgain">Write another</button></div></div>
       </div>
     </div>
     <div class="nt-act"><button type="button" class="nt-btn" id="ntSend" disabled>Send to Sweta <span aria-hidden="true">↗</span></button><span class="cnt" id="ntCnt">0 / 600</span></div>
@@ -903,18 +905,43 @@ svg.addEventListener('mouseenter',()=>pause=Date.now()+60000);svg.addEventListen
   addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden)close()});})();
 </script>
 <script>
-/* leave a note: written on a sticky note, sent by the visitor's own email app */
-(()=>{const TO='chy.sweta@outlook.com',paper=document.getElementById('ntPaper'),tx=document.getElementById('ntText'),nm=document.getElementById('ntName'),send=document.getElementById('ntSend'),
-  cnt=document.getElementById('ntCnt'),done=document.getElementById('ntDone'),copy=document.getElementById('ntCopy'),again=document.getElementById('ntAgain');if(!paper)return;
-  document.querySelectorAll('.nt-sw button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.nt-sw button').forEach(x=>x.setAttribute('aria-pressed',x===b));paper.style.setProperty('--nc',b.dataset.c)}));
+/* leave a note: sent straight to Sweta's inbox (FormSubmit); approved notes are read from studio/notes.txt and pinned here */
+(()=>{const TO='chy.sweta@outlook.com',ENDPOINT='https://formsubmit.co/ajax/'+TO,
+  EDIT='https://github.com/swetac-del/Sweta_Portfolio/edit/main/projects/studio/notes.txt',
+  paper=document.getElementById('ntPaper'),tx=document.getElementById('ntText'),nm=document.getElementById('ntName'),hp=document.getElementById('ntHp'),send=document.getElementById('ntSend'),
+  cnt=document.getElementById('ntCnt'),done=document.getElementById('ntDone'),dh=document.getElementById('ntDH'),dp=document.getElementById('ntDP'),copy=document.getElementById('ntCopy'),again=document.getElementById('ntAgain'),pin=document.getElementById('ntPin');
+  if(!paper)return;
+  const COL={blush:'#fde2e1',mint:'#d3f7ee',sky:'#dcecf6',butter:'#fbf0c9'};let colour='blush';
+  document.querySelectorAll('.nt-sw button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.nt-sw button').forEach(x=>x.setAttribute('aria-pressed',x===b));paper.style.setProperty('--nc',b.dataset.c);colour=(b.getAttribute('aria-label')||'blush').toLowerCase()}));
   const upd=()=>{const n=tx.value.trim().length;cnt.textContent=tx.value.length+' / 600';send.disabled=!n};tx.addEventListener('input',upd);upd();
+  const clean=v=>v.replace(/\r/g,'').replace(/^-{3,}\s*$/gm,'').trim();
+  const block=()=>'---\n'+clean(tx.value)+'\nFrom: '+(clean(nm.value)||'A visitor')+'\nColour: '+colour;
   const body=()=>'Dear Sweta,\n\n'+tx.value.trim()+'\n\n'+(nm.value.trim()?'From, '+nm.value.trim():'')+'\n\n(Sent from the note wall on your portfolio)';
-  send.addEventListener('click',()=>{if(send.disabled)return;
-    const href='mailto:'+TO+'?subject='+encodeURIComponent('A note from your portfolio'+(nm.value.trim()?' · '+nm.value.trim():''))+'&body='+encodeURIComponent(body());
-    const a=document.createElement('a');a.href=href;a.target='_top';a.rel='noopener';document.body.appendChild(a);try{a.click()}catch(e){}a.remove();
-    paper.classList.add('fly');setTimeout(()=>{done.classList.add('on')},350);send.disabled=true});
+  function show(ok){paper.classList.add('fly');
+    dh.textContent=ok?'Thank you, your note is on its way.':'Almost there.';
+    dp.textContent=ok?'It has gone straight to my inbox. If I pin it, it will appear on the wall here.':'The note couldn’t be sent from this page, so your email app should have opened with it ready to send. If it didn’t, copy the note and email it to me.';
+    copy.hidden=ok;setTimeout(()=>done.classList.add('on'),350)}
+  function viaMail(){const href='mailto:'+TO+'?subject='+encodeURIComponent('A note from your portfolio'+(nm.value.trim()?' · '+nm.value.trim():''))+'&body='+encodeURIComponent(body());
+    const a=document.createElement('a');a.href=href;a.target='_top';a.rel='noopener';document.body.appendChild(a);try{a.click()}catch(e){}a.remove()}
+  send.addEventListener('click',async()=>{if(send.disabled)return;if(hp&&hp.value){show(true);return}
+    send.disabled=true;const label=send.innerHTML;send.textContent='Sending…';
+    const data={name:nm.value.trim()||'A visitor',note:tx.value.trim(),colour:colour,
+      _subject:'A note from your portfolio'+(nm.value.trim()?' · '+nm.value.trim():''),_template:'box',_captcha:'false',
+      'To show it on your website':'Open '+EDIT+' and paste the block below at the end of the file, then click Commit changes. It appears on your Studio page within a couple of minutes. Ignore this email to keep the note private.',
+      'Block to paste':block()};
+    let ok=false;try{const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),12000);
+      const r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(data),signal:ctl.signal});clearTimeout(t);
+      const j=await r.json().catch(()=>({}));ok=r.ok&&String(j.success)!=='false'}catch(e){ok=false}
+    send.innerHTML=label;if(!ok)viaMail();show(ok)});
   copy.addEventListener('click',async()=>{const t='To: '+TO+'\n\n'+body();try{await navigator.clipboard.writeText(t);copy.textContent='Copied ✓'}catch(e){copy.textContent=TO}setTimeout(()=>copy.textContent='Copy note and email',2400)});
   again.addEventListener('click',()=>{tx.value='';done.classList.remove('on');paper.classList.remove('fly');upd();setTimeout(()=>tx.focus(),300)});
+  /* pinned notes: blocks separated by --- lines, with optional From: and Colour: lines */
+  fetch('studio/notes.txt',{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{if(!t||!pin)return;
+    const notes=t.split(/^-{3,}\s*$/m).map(x=>x.trim()).filter(x=>x&&!x.startsWith('#'));
+    notes.slice(-8).reverse().forEach((n,i)=>{let from='',c='';const lines=n.split('\n').filter(l=>{const m=l.match(/^\s*(From|Colour|Color)\s*:\s*(.*)$/i);if(!m)return true;if(/^from$/i.test(m[1]))from=m[2].trim();else c=m[2].trim().toLowerCase();return false});
+      const txt=lines.join('\n').trim();if(!txt)return;const d=document.createElement('div');d.className='nt-mini';
+      d.style.setProperty('--nc',COL[c]||Object.values(COL)[i%4]);d.style.setProperty('--r',(i%2?2.2:-1.6)+(i%3)*.6+'deg');
+      d.textContent=txt.length>220?txt.slice(0,217)+'…':txt;if(from){const b=document.createElement('b');b.textContent=from;d.appendChild(b)}pin.appendChild(d)})}).catch(()=>{});
 })();
 </script>
 <script src="cursor.js" defer></script>

@@ -1081,7 +1081,7 @@ html.paged .gl-acts { margin-top: 24px; }
   function layout() {
     var w = document.documentElement.clientWidth, vh = window.innerHeight;
     // one page per screen on landscape screens; phones in portrait keep a normal scroll
-    PAGED = w >= vh * 1.15 && w >= 700;
+    PAGED = false; /* smooth scrolling instead of one screen per gesture */
     document.documentElement.classList.toggle('paged', PAGED);
     S = PAGED ? Math.min(w / 1600, vh / 900, 1.35) : Math.min(w / 1600, 1.35);
     secs.forEach(function (sec, i) {
@@ -1405,5 +1405,7 @@ html.paged .gl-acts { margin-top: 24px; }
 </script>
 <script src="cursor.js" defer></script>
 <script src="nav.js" data-back="../index.html#p2" data-next="living-events.html" data-next-title="The Living Events"></script>
+<script src="smooth.js"></script>
+<script src="connect.js"></script>
 </body>
 </html>
