@@ -15,14 +15,20 @@ h1 span{color:var(--terra)}
 .pages{display:grid;gap:clamp(18px,2.4vw,30px)}
 .pages img{display:block;width:100%;height:auto;border-radius:12px;border:.75px solid var(--line);background:#fff;box-shadow:0 24px 60px -36px rgba(13,15,20,.45)}
 .pf-b.nx{display:none!important}
+.hd{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;margin:0 0 clamp(26px,3vw,40px)}
+.hd h1{margin:0}
+.dl{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border:.75px solid color-mix(in srgb,var(--terra) 50%,transparent);border-radius:10px;background:color-mix(in srgb,var(--paper) 72%,transparent);color:var(--ink);font:300 14px/1 var(--sans);text-decoration:none;transition:background .3s}
+.dl span{color:var(--terra)}
+.dl:hover,.dl:focus-visible{background:linear-gradient(135deg,rgba(255,246,244,.95),rgba(214,250,240,.95) 55%,rgba(255,214,206,.95));outline:none}
+:root[data-theme=dark] .dl:hover,:root[data-theme=dark] .dl:focus-visible{background:linear-gradient(135deg,rgba(30,40,56,.94),rgba(14,60,56,.94) 55%,rgba(70,32,36,.94))}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1><span>Resume</span> · Sweta Chowdhury</h1>
+  <div class="hd"><h1><span>Resume</span> · Sweta Chowdhury</h1><a class="dl" href="resume/Sweta_Chowdhury_CV_2026.pdf" download>Download PDF <span aria-hidden="true">↓</span></a></div>
   <div class="pages">
-    <img src="resume/page1.webp" width="1650" height="2384" alt="Resume of Sweta Chowdhury, page 1: profile and work experience">
-    <img src="resume/page2.webp" width="1650" height="2384" alt="Resume of Sweta Chowdhury, page 2: projects, education, skills and tools" loading="lazy">
+    <img src="resume/cv2026-1.webp" width="1500" height="2167" alt="Resume of Sweta Chowdhury, page 1: profile and work experience">
+    <img src="resume/cv2026-2.webp" width="1500" height="2167" alt="Resume of Sweta Chowdhury, page 2: projects, education, skills and tools" loading="lazy">
   </div>
 </div>
 <script src="cursor.js" defer></script>
