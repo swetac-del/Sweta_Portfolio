@@ -1186,6 +1186,21 @@ html.at-cover .topbar,html.on-tr .topbar{transform:translate(-50%,-12px)!importa
 html.at-cover .topbar .nav,html.on-tr .topbar .nav{pointer-events:none}
 @media (max-width:640px){.topbar{top:66px!important}.topbar .nav a{padding:6px 10px!important}.topbar .nav .num{display:none!important}}
 @media (prefers-reduced-motion:reduce){.topbar,.topbar .nav ol{transition:none!important}}
+
+/* chapter menu as a quiet column of dots on the left (laptops and desktops); names appear on hover */
+@media (min-width:900px){
+.topbar{top:50%!important;left:clamp(14px,1.8vw,28px)!important;right:auto!important;transform:translateY(-50%)!important;max-width:none!important}
+html.at-cover .topbar,html.on-tr .topbar{transform:translate(-14px,-50%)!important;opacity:0!important;pointer-events:none!important}
+.topbar .nav{overflow:visible!important;max-width:none!important;border-radius:0!important}
+.topbar .nav ol,.topbar .nav:hover ol,.topbar .nav:focus-within ol{flex-direction:column!important;align-items:flex-start!important;gap:4px!important;padding:0!important;border:0!important;background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;opacity:1!important}
+.topbar .nav a,.topbar .nav a:hover,.topbar .nav a[aria-current="true"]{position:relative;display:flex!important;align-items:center!important;gap:10px!important;padding:6px 4px!important;background:none!important;color:var(--ink)}
+.topbar .nav .num{display:inline-block!important;flex:none;width:9px;height:9px;margin:0!important;padding:0;border-radius:50%;border:1.5px solid #9d97ad;background:rgba(255,255,255,.18);box-shadow:0 0 0 1px rgba(255,255,255,.25);font-size:0!important;line-height:0;opacity:1!important;color:transparent!important;box-sizing:border-box;transition:transform .25s,background .25s,border-color .25s}
+.topbar .nav a:hover .num{border-color:#7b6f95;transform:scale(1.15)}
+.topbar .nav a[aria-current="true"] .num{background:var(--grad);border-color:transparent;transform:scale(1.35)}
+.topbar .nav .lbl{opacity:0!important;transform:translateX(-6px);pointer-events:none;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.92);box-shadow:0 6px 18px rgba(51,51,51,.12);font-size:12.5px!important;white-space:nowrap;transition:opacity .2s,transform .25s}
+.topbar .nav:hover .lbl,.topbar .nav a:focus-visible .lbl{opacity:1!important;transform:none}
+.topbar .nav a[aria-current="true"] .lbl{color:var(--ink)}
+}
 </style>
 <script>try{document.fonts&&document.fonts.load('700 40px SpartanDigits','0123456789%+')}catch(e){}</script>
 </head>
